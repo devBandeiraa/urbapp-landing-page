@@ -134,22 +134,6 @@
     /* ===== Entrada do hero: a cidade aparece, o pino marca o lugar, o app chega ===== */
     @keyframes h-up { from { opacity: 0; transform: translateY(16px); } }
     @keyframes h-phone-side { from { opacity: 0; transform: translateX(40px); } }
-    /* Selos de status do hero: ao lado do celular, nunca sobre a tela. No celular estreito, numa linha abaixo dele */
-    .h-chips { pointer-events: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
-    .h-chip { display: inline-flex; align-items: center; gap: .375rem; border-radius: 999px; padding: .4rem .8rem; font-size: 12px; line-height: 1.25; white-space: nowrap; box-shadow: 0 18px 30px -12px rgba(0,0,0,.35); }
-    @media (min-width: 640px) {
-      .h-chips { position: absolute; inset: 0; display: block; margin: 0; }
-      .h-chip { position: absolute; }
-      .h-chip[data-chip="1"] { right: calc(100% - .4rem); top: 18%; }
-      .h-chip[data-chip="2"] { left: calc(100% - .4rem); top: 46%; }
-      .h-chip[data-chip="3"] { right: calc(100% - .4rem); bottom: 12%; }
-    }
-    /* Com o texto ao lado não há espaço nas laterais: os selos ficam numa linha logo abaixo do celular */
-    @media (min-width: 1024px) {
-      .h-chips { inset: auto; left: 50%; top: calc(100% + .9rem); display: flex; gap: .5rem; width: max-content; translate: -50% 0; }
-      .h-chip { position: static; }
-    }
-    @keyframes h-from-pin { from { opacity: 0; transform: translate(var(--h-px, -28px), 0) scale(.92); } }
     @keyframes h-draw-y { from { transform: scaleY(0); } }
     @keyframes h-draw-x { from { transform: scaleX(0); } }
     @keyframes h-drop { from { opacity: 0; transform: translateY(-40px); } }
@@ -180,11 +164,8 @@
     .js .h-copy > [data-b="note"] { animation-delay: 760ms; }
     .js .h-phone .phone { animation: h-phone-side 1000ms var(--ease-drawer) 900ms both; }
     /* Chips saem do lado do pino e ficam parados */
-    .js [data-chip="1"] { animation: h-from-pin 650ms var(--ease-cena) 1600ms both; }
-    .js [data-chip="3"] { animation: h-from-pin 650ms var(--ease-cena) 1720ms both; }
-    .js [data-chip="2"] { --h-px: -56px; animation: h-from-pin 650ms var(--ease-cena) 1840ms both; }
     /* No celular o mockup fica abaixo da dobra: a cena dele só começa quando aparece na tela */
-    .js .h-phone:not(.is-in) .phone, .js .h-phone:not(.is-in) [data-chip] { animation-play-state: paused; }
+    .js .h-phone:not(.is-in) .phone { animation-play-state: paused; }
 
     /* Mapa ilustrativo */
     .mapa {
@@ -580,19 +561,6 @@
         <div class="h-phone relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
           <div class="phone">
             <div class="phone-screen phone-app"><img src="assets/app/app-inicio.webp" width="780" height="1620" loading="eager" decoding="async" fetchpriority="high" alt="Tela inicial do UrbApp em Sorocaba: aviso de uma ocorrência próxima aguardando validação e a ocorrência “Buraco aumenta após as chuvas”, com foto e status Aberto." /></div>
-          </div>
-
-          <!-- Chips flutuantes de status -->
-          <div class="h-chips" aria-hidden="true">
-            <span data-chip="1" class="h-chip bg-white font-bold text-navy">
-              <span class="h-2 w-2 rounded-full bg-roxo"></span>Recebida
-            </span>
-            <span data-chip="2" class="h-chip bg-white font-bold text-roxo">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-historico"/></svg>Em execução
-            </span>
-            <span data-chip="3" class="h-chip bg-limao font-extrabold text-navy">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Confirmada pelos vizinhos
-            </span>
           </div>
         </div>
       </div>
