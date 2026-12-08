@@ -113,6 +113,9 @@
     .phone-captura { aspect-ratio: auto; }
     .phone-captura .phone-screen { height: auto; padding-top: 1.9rem; background: #FFFFFF; }
     .phone-captura img { display: block; width: 100%; height: auto; }
+    /* Capturas reais do app na moldura de proporção fixa: a faixa de cima fica livre para o entalhe */
+    .phone-app { padding-top: 1.6rem; }
+    .phone-app img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
     /* ===== Tokens de movimento ===== */
     :root {
@@ -198,22 +201,17 @@
     .js [data-cena]:not(.is-in) *, .js [data-cena]:not(.is-in) *::before, .js [data-cena]:not(.is-in) *::after { animation-play-state: paused; }
     @keyframes c-scale-x { from { transform: scaleX(0); } }
     @keyframes c-scale-y { from { transform: scaleY(0); } }
-    @keyframes c-drop { from { opacity: 0; translate: 0 -24px; } }
     @keyframes c-pop { from { opacity: 0; transform: scale(.9); } }
     @keyframes c-rise { from { opacity: 0; transform: translateY(16px); } }
     @keyframes c-join { from { opacity: 0; transform: translateX(-16px); } }
     @keyframes c-wipe-y { from { clip-path: inset(0 0 100% 0); } }
     @keyframes c-dim { from { opacity: .4; } }
 
-    /* Momento 1 · Como funciona: cada tela mostra o próprio passo acontecendo; no desktop as três telas tocam uma depois da outra */
+    /* Momento 1 · Como funciona: capturas reais de cada passo; no desktop as três telas entram uma depois da outra */
     #como-funciona li { --d: 0ms; }
     @media (min-width: 768px) { #como-funciona li:nth-child(2) { --d: 1100ms; } #como-funciona li:nth-child(3) { --d: 2200ms; } }
-    .js .m-seg { transform-origin: left; animation: c-scale-x 900ms var(--ease-cena) var(--d) both; }
-    .js .m-pin { animation: c-drop 900ms var(--ease-spring) calc(var(--d) + 500ms) both; }
-    .js .m-foto { animation: c-pop 600ms var(--ease-cena) calc(var(--d) + 500ms) both; }
-    .js .m-foto + .m-foto { animation-delay: calc(var(--d) + 800ms); }
-    .js .m-card { animation: c-rise 800ms var(--ease-cena) calc(var(--d) + 500ms) both; }
-    .js .m-card + .m-card { animation-delay: calc(var(--d) + 850ms); }
+    /* cada tela real sobe para dentro do celular, uma etapa depois da outra */
+    .js .m-tela { animation: c-rise 900ms var(--ease-cena) var(--d) both; }
     /* Ocorrência × Relato: o fio se desenha e os relatos se juntam à ocorrência */
     .m-fio::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed #B1FC0D; }
     .js .m-fio::before { animation: c-wipe-y 1200ms var(--ease-cena) both; }
@@ -565,57 +563,8 @@
 
         <!-- Mockup do feed -->
         <div class="h-phone relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
-          <!-- substituir por captura real: feed de ocorrências -->
-          <div class="phone" role="img" aria-label="Ilustração da tela de feed do UrbApp, com ocorrências próximas e seus status.">
-            <div class="phone-screen" aria-hidden="true">
-              <div class="flex items-center justify-between bg-white px-4 pb-3 pt-9">
-                <div class="flex items-center gap-1.5">
-                  <img src="assets/logo-colorido.svg" alt="" class="h-6 w-6" />
-                  <span class="text-[13px] font-extrabold">UrbApp</span>
-                </div>
-                <svg class="h-4 w-4 text-navy" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sino"/></svg>
-              </div>
-              <div class="flex gap-1.5 overflow-hidden border-b border-borda bg-white px-4 pb-3">
-                <span class="shrink-0 rounded-full bg-roxo px-2.5 py-1 text-[10px] font-bold text-white">Perto de você</span>
-                <span class="shrink-0 rounded-full border border-borda px-2.5 py-1 text-[10px] font-semibold">Acompanhando</span>
-                <span class="shrink-0 rounded-full border border-borda px-2.5 py-1 text-[10px] font-semibold">Resolvidas</span>
-              </div>
-              <div class="space-y-2.5 p-3">
-                <div class="rounded-2xl border border-borda bg-white p-3">
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via</span>
-                    <span class="rounded-full bg-roxo/10 px-2 py-0.5 text-[9.5px] font-bold text-roxo">Em execução</span>
-                  </div>
-                  <p class="mt-2 text-[12px] font-extrabold">Buraco na faixa da direita</p>
-                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Perto de você</p>
-                  <div class="mt-2.5 flex gap-3 border-t border-borda pt-2 text-[10px] font-semibold text-corpo">
-                    <span>Apoiar</span><span>Comentar</span><span>Acompanhar</span>
-                  </div>
-                </div>
-                <div class="rounded-2xl border border-borda bg-white p-3">
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lampada"/></svg>Iluminação</span>
-                    <span class="rounded-full border border-borda px-2 py-0.5 text-[9.5px] font-bold text-navy">Recebida</span>
-                  </div>
-                  <p class="mt-2 text-[12px] font-extrabold">Poste apagado na praça</p>
-                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>No seu bairro</p>
-                  <div class="mt-2.5 flex gap-3 border-t border-borda pt-2 text-[10px] font-semibold text-corpo">
-                    <span>Apoiar</span><span>Comentar</span><span>Acompanhar</span>
-                  </div>
-                </div>
-                <div class="rounded-2xl border border-borda bg-white p-3">
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lixo"/></svg>Limpeza</span>
-                    <span class="rounded-full bg-limao px-2 py-0.5 text-[9.5px] font-bold text-navy">Confirmada</span>
-                  </div>
-                  <p class="mt-2 text-[12px] font-extrabold">Entulho na calçada</p>
-                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Rua de trás</p>
-                </div>
-              </div>
-              <div class="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-roxo text-white shadow-lg">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              </div>
-            </div>
+          <div class="phone">
+            <div class="phone-screen phone-app"><img src="assets/app/app-inicio.webp" width="780" height="1620" loading="eager" decoding="async" fetchpriority="high" alt="Tela inicial do UrbApp em Sorocaba: aviso de uma ocorrência próxima aguardando validação e a ocorrência “Buraco aumenta após as chuvas”, com foto e status Aberto." /></div>
           </div>
 
           <!-- Chips flutuantes de status -->
@@ -709,27 +658,8 @@
         <ol class="mt-14 grid gap-12 md:grid-cols-3 md:gap-6 lg:gap-10">
           <!-- Passo 1 -->
           <li data-cena>
-            <!-- substituir por captura real: escolha de categoria e localização -->
-            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de categoria e localização: lista de categorias e um mapa com o pin no local do problema.">
-              <div class="phone-screen" aria-hidden="true">
-                <div class="bg-white px-4 pb-3 pt-9">
-                  <div class="flex gap-1"><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-borda"></span><span class="h-1 flex-1 rounded-full bg-borda"></span></div>
-                  <p class="mt-3 text-[13px] font-extrabold">Qual é o problema?</p>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 px-3 pt-3">
-                  <span class="flex items-center gap-1.5 rounded-xl border-2 border-roxo bg-white px-2 py-2 text-[10px] font-bold text-roxo"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via</span>
-                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lampada"/></svg>Iluminação</span>
-                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lixo"/></svg>Limpeza</span>
-                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arvore"/></svg>Áreas verdes</span>
-                </div>
-                <div class="mapa relative mx-3 mt-3 h-[38%] overflow-hidden rounded-2xl border border-borda">
-                  <span class="absolute left-0 right-0 top-[45%] h-3 bg-white"></span>
-                  <span class="absolute bottom-0 left-[38%] top-0 w-3 bg-white"></span>
-                  <svg class="m-pin absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-full text-roxo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-6 8-12a8 8 0 0 0-16 0c0 6 8 12 8 12Z"/><circle cx="12" cy="10" r="3" fill="#fff"/></svg>
-                  <span class="absolute bottom-2 left-2 right-2 flex items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-[9.5px] font-semibold"><svg class="h-3 w-3 text-roxo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-mira"/></svg>Localização pelo GPS · arraste para ajustar</span>
-                </div>
-                <div class="absolute bottom-4 left-3 right-3 rounded-full bg-roxo py-2.5 text-center text-[11px] font-bold text-white">Continuar</div>
-              </div>
+            <div class="phone mx-auto max-w-[250px]">
+              <div class="phone-screen phone-app"><img class="m-tela" src="assets/app/app-relatar-categoria.webp" width="780" height="1620" loading="lazy" decoding="async" alt="Passo 1 do registro no UrbApp: escolha da categoria, com Obras e manutenção selecionada, e o local detectado pelo GPS." /></div>
             </div>
             <div class="mt-7 flex items-start gap-4">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">1</span>
@@ -742,33 +672,8 @@
 
           <!-- Passo 2 -->
           <li data-cena>
-            <!-- substituir por captura real: fotos, descrição e anonimato -->
-            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de fotos e descrição: espaços para fotos, título sugerido e a escolha entre publicar com nome ou de forma anônima.">
-              <div class="phone-screen" aria-hidden="true">
-                <div class="bg-white px-4 pb-3 pt-9">
-                  <div class="flex gap-1"><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-borda"></span></div>
-                  <p class="mt-3 text-[13px] font-extrabold">Mostre o problema</p>
-                </div>
-                <div class="px-3 pt-3">
-                  <p class="text-[10px] font-bold text-corpo">Fotos (de 1 a 4)</p>
-                  <div class="mt-1.5 grid grid-cols-4 gap-1.5">
-                    <span class="m-foto flex aspect-square items-center justify-center rounded-lg bg-roxo/15 text-roxo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-camera"/></svg></span>
-                    <span class="m-foto flex aspect-square items-center justify-center rounded-lg bg-roxo/15 text-roxo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-camera"/></svg></span>
-                    <span class="flex aspect-square items-center justify-center rounded-lg border border-dashed border-corpo/50 text-corpo">+</span>
-                    <span class="flex aspect-square items-center justify-center rounded-lg border border-dashed border-corpo/50 text-corpo">+</span>
-                  </div>
-                  <p class="mt-3 text-[10px] font-bold text-corpo">Descrição</p>
-                  <div class="mt-1.5 rounded-xl border border-borda bg-white p-2 text-[10px] leading-snug">Buraco grande perto da faixa de pedestres, os carros desviam pela contramão.</div>
-                  <p class="mt-3 text-[10px] font-bold text-corpo">Título sugerido</p>
-                  <div class="mt-1.5 flex items-center justify-between rounded-xl border border-borda bg-white p-2 text-[10.5px] font-bold">Buraco perto da faixa <span class="font-semibold text-roxo">Editar</span></div>
-                  <p class="mt-3 text-[10px] font-bold text-corpo">Publicar como</p>
-                  <div class="mt-1.5 grid grid-cols-2 rounded-full border border-borda bg-white p-0.5 text-center text-[10px] font-bold">
-                    <span class="rounded-full py-1.5">Com meu nome</span>
-                    <span class="rounded-full bg-navy py-1.5 text-white">Anônimo</span>
-                  </div>
-                </div>
-                <div class="absolute bottom-4 left-3 right-3 rounded-full bg-roxo py-2.5 text-center text-[11px] font-bold text-white">Continuar</div>
-              </div>
+            <div class="phone mx-auto max-w-[250px]">
+              <div class="phone-screen phone-app"><img class="m-tela" src="assets/app/app-relatar-fotos.webp" width="780" height="1620" loading="lazy" decoding="async" alt="Passo 2 do registro: foto do buraco, descrição e o título sugerido “Buraco na faixa da direita”, com a opção de publicar anonimamente." /></div>
             </div>
             <div class="mt-7 flex items-start gap-4">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">2</span>
@@ -781,28 +686,8 @@
 
           <!-- Passo 3 -->
           <li data-cena>
-            <!-- substituir por captura real: ocorrências parecidas -->
-            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de envio: o app mostra ocorrências parecidas por perto e oferece reforçar uma existente ou criar uma nova.">
-              <div class="phone-screen" aria-hidden="true">
-                <div class="bg-white px-4 pb-3 pt-9">
-                  <div class="flex gap-1"><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span></div>
-                  <p class="mt-3 text-[13px] font-extrabold">Já registraram algo parecido?</p>
-                  <p class="mt-0.5 text-[10px] text-corpo">Mesma categoria, até 1 km de você</p>
-                </div>
-                <div class="space-y-2 px-3 pt-3">
-                  <div class="m-card rounded-2xl border-2 border-roxo bg-white p-2.5">
-                    <p class="text-[11px] font-extrabold">Buraco na faixa da direita</p>
-                    <p class="mt-0.5 flex items-center gap-1 text-[9.5px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Na mesma rua</p>
-                    <span class="mt-2 block rounded-full bg-roxo py-1.5 text-center text-[10px] font-bold text-white">Reforçar com meu relato</span>
-                  </div>
-                  <div class="m-card rounded-2xl border border-borda bg-white p-2.5">
-                    <p class="text-[11px] font-extrabold">Asfalto afundado no cruzamento</p>
-                    <p class="mt-0.5 flex items-center gap-1 text-[9.5px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>A duas quadras</p>
-                    <span class="mt-2 block rounded-full border border-roxo py-1.5 text-center text-[10px] font-bold text-roxo">Reforçar com meu relato</span>
-                  </div>
-                </div>
-                <div class="absolute bottom-4 left-3 right-3 rounded-full border-2 border-navy bg-white py-2 text-center text-[11px] font-bold">Não é nenhuma destas · criar nova</div>
-              </div>
+            <div class="phone mx-auto max-w-[250px]">
+              <div class="phone-screen phone-app"><img class="m-tela" src="assets/app/app-relatar-parecida.webp" width="780" height="1620" loading="lazy" decoding="async" alt="Antes de enviar, o UrbApp avisa que encontrou uma ocorrência parecida por perto e pergunta se é o mesmo problema." /></div>
             </div>
             <div class="mt-7 flex items-start gap-4">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">3</span>
@@ -1035,45 +920,8 @@
     <section id="transparencia" aria-labelledby="transp-titulo" class="bg-limao py-20 text-navy lg:py-28">
       <div class="mx-auto grid max-w-site gap-14 px-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16 lg:px-8">
         <div class="order-2 mx-auto w-full max-w-[280px] lg:order-1">
-          <!-- substituir por captura real: Panorama da cidade -->
-          <div class="phone" role="img" aria-label="Ilustração da tela Panorama da cidade, com um gráfico de registros por mês e a lista de indicadores.">
-            <div class="phone-screen" aria-hidden="true">
-              <div class="bg-white px-4 pb-3 pt-9">
-                <p class="text-[13px] font-extrabold">Panorama da cidade</p>
-                <div class="mt-2 flex gap-1.5">
-                  <span class="rounded-full bg-roxo px-2.5 py-1 text-[9.5px] font-bold text-white">Visão geral</span>
-                  <span class="rounded-full border border-borda px-2.5 py-1 text-[9.5px] font-semibold">Bairros</span>
-                  <span class="rounded-full border border-borda px-2.5 py-1 text-[9.5px] font-semibold">Rankings</span>
-                </div>
-              </div>
-              <div class="px-3 pt-3">
-                <div class="rounded-2xl border border-borda bg-white p-3">
-                  <p class="text-[10.5px] font-extrabold">Por mês</p>
-                  <div class="mt-2 flex h-16 items-end gap-1.5">
-                    <span class="w-full rounded-t bg-roxo/30" style="height:40%"></span>
-                    <span class="w-full rounded-t bg-roxo/30" style="height:55%"></span>
-                    <span class="w-full rounded-t bg-roxo/30" style="height:48%"></span>
-                    <span class="w-full rounded-t bg-roxo/30" style="height:70%"></span>
-                    <span class="w-full rounded-t bg-roxo/30" style="height:62%"></span>
-                    <span class="w-full rounded-t bg-roxo" style="height:85%"></span>
-                  </div>
-                </div>
-                <ul class="mt-2.5 divide-y divide-borda rounded-2xl border border-borda bg-white text-[10.5px] font-bold">
-                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Ocorrências resolvidas<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
-                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-relogio"/></svg>Tempo mediano até a resolução<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
-                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reabrir"/></svg>Reabertas<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
-                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mapa"/></svg>Bairros com mais registros<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
-                </ul>
-                <div class="mt-2.5 rounded-2xl border border-borda bg-white p-3">
-                  <p class="text-[10.5px] font-extrabold">Por categoria</p>
-                  <div class="mt-2 space-y-1.5">
-                    <span class="block h-2 rounded-full bg-roxo" style="width:90%"></span>
-                    <span class="block h-2 rounded-full bg-roxo/50" style="width:64%"></span>
-                    <span class="block h-2 rounded-full bg-roxo/30" style="width:41%"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="phone">
+            <div class="phone-screen phone-app"><img src="assets/app/app-panorama.webp" width="780" height="1620" loading="lazy" decoding="async" alt="Tela Panorama da cidade no UrbApp: ocorrências resolvidas e confirmadas por vizinhos, tempo até a resolução e ocorrências por categoria." /></div>
           </div>
         </div>
 
