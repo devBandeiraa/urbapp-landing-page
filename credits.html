@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UrbApp · Registre, acompanhe e confirme a solução de problemas urbanos: créditos das fotos</title>
+  <meta name="description" content="The photographers, licences and source pages of the photographs on the UrbApp · Registre, acompanhe e confirme a solução de problemas urbanos website." />
+  <meta name="theme-color" content="#3119FC" />
+
+  <!-- Open Graph. ⚠️ Depois de publicar, troque os caminhos relativos pela URL absoluta do site. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="UrbApp · Viu um problema na sua cidade? Registre, acompanhe e confirme a solução." />
+  <meta property="og:description" content="Registre problemas urbanos com localização e fotos, acompanhe o retorno do poder público e confirme a resolução junto com os vizinhos." />
+  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo do UrbApp, um pin de localização com prédios, sobre fundo roxo." />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      // hover só onde existe mouse: no toque, o estado de hover não fica preso depois do toque
+      future: { hoverOnlyWhenSupported: true },
+      theme: {
+        extend: {
+          colors: {
+            roxo: '#3119FC',
+            limao: '#B1FC0D',
+            navy: '#11233D',
+            corpo: '#526277',
+            borda: '#DCE2E8',
+            canvas: '#F9FAF5',
+            alerta: '#FF0000',
+          },
+          fontFamily: { sans: ['Manrope', 'Manrope Fallback', 'system-ui', 'sans-serif'] },
+          maxWidth: { site: '76rem' },
+        },
+      },
+    };
+  </script>
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    /* Fallback com as medidas da Manrope: quando a fonte chega, o texto troca de desenho mas não de tamanho.
+       Valores medidos (texto desta página, Manrope vs Arial / Arial Bold; Manrope: ascent 2132, descent 600, em 2000). */
+    @font-face { font-family: "Manrope Fallback"; font-weight: 100 500; src: local("Arial"), local("ArialMT"); size-adjust: 102.96%; ascent-override: 103.54%; descent-override: 29.14%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.36%; ascent-override: 107.29%; descent-override: 30.19%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.38%; ascent-override: 107.27%; descent-override: 30.19%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 100.99%; ascent-override: 105.56%; descent-override: 29.71%; line-gap-override: 0%; }
+
+    html { scroll-padding-top: 5rem; }
+    body { -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+    /* Grade de uma coluna (celular) que encolhe com a tela: texto ampliado quebra em vez de alargar a página.
+       :where() deixa qualquer classe grid-cols-* do Tailwind valer por cima. */
+    :where(.grid) { grid-template-columns: minmax(0, 1fr); }
+
+    /* Foco visível: roxo em fundos claros, limão em fundos roxos */
+    :focus-visible { outline: 3px solid #3119FC; outline-offset: 3px; border-radius: 6px; }
+    .sobre-roxo :focus-visible { outline-color: #B1FC0D; }
+
+    /* Link de pular para o conteúdo */
+    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; }
+    .skip:focus { top: 1rem; }
+
+    /* Toque no celular: sem flash cinza, sem atraso de duplo toque, rótulo de botão não seleciona */
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    a, button, summary { touch-action: manipulation; }
+    button, summary, .press { -webkit-user-select: none; user-select: none; }
+
+    /* Pressionar: o botão afunda de leve, em qualquer tipo de entrada */
+    .press.press { transition-property: color, background-color, border-color, filter, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+    .press:active { transform: scale(.97); }
+
+    /* Header estreito ou texto ampliado: o botão do menu nunca sai da tela.
+       As medidas são em em do próprio header, então acompanham o tamanho de fonte escolhido pela pessoa. */
+    .topo-linha { container: topo / inline-size; }
+    @container topo (max-width: 20.5em) { .topo-cta-rotulo { display: none; } }
+    @container topo (max-width: 13.5em) { .topo-nome { display: none; } }
+
+    /* Hero: com texto grande, a coluna do texto encolhe junto com a tela e palavras longas quebram com hífen */
+    .h-copy { min-width: 0; }
+    .h-copy h1 { hyphens: auto; overflow-wrap: break-word; }
+
+    /* Indicador da seção ativa no menu (desktop) */
+    .nav-ind { position: absolute; left: 0; bottom: -8px; width: 1px; height: 2px; border-radius: 2px; background: #3119FC; transform-origin: left; opacity: 0; pointer-events: none; }
+    .nav-ind.is-ready { transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out); }
+    #topo nav a[aria-current="true"] { color: #3119FC; }
+
+    /* Moldura de celular (sem marca de fabricante) */
+    .phone {
+      position: relative; width: 100%; aspect-ratio: 9 / 19;
+      background: #11233D; border-radius: 2.4rem; padding: .6rem;
+      box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55);
+    }
+    .phone::before {
+      content: ""; position: absolute; top: 1.05rem; left: 50%; transform: translateX(-50%);
+      width: 28%; height: .9rem; background: #11233D; border-radius: 999px; z-index: 2;
+    }
+    .phone-screen {
+      position: relative; height: 100%; overflow: hidden; border-radius: 1.9rem;
+      background: #F9FAF5; font-size: 11px; line-height: 1.35; color: #11233D;
+    }
+    /* Moldura para capturas reais: segue a proporção da imagem, sem cortar */
+    .phone-captura { aspect-ratio: auto; }
+    .phone-captura .phone-screen { height: auto; padding-top: 1.9rem; background: #FFFFFF; }
+    .phone-captura img { display: block; width: 100%; height: auto; }
+
+    /* ===== Tokens de movimento ===== */
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      /* spring leve (~4% de overshoot), só para gestos físicos e momentos raros */
+      --ease-spring: linear(0, 0.0516, 0.1731, 0.3253, 0.4815, 0.6252, 0.7478, 0.8458, 0.9197, 0.972, 1.0063, 1.0264, 1.036, 1.0384, 1.0362, 1.0314, 1.0255, 1.0195, 1.0141, 1.0094, 1.0057, 1.0029, 1.001, 1, 1);
+      --dur-micro: 160ms;
+      --dur-base: 240ms;
+      --dur-hero: 700ms;
+    }
+
+    /* ===== Entrada do hero: a cidade aparece, o pino marca o lugar, o app chega ===== */
+    @keyframes h-up { from { opacity: 0; transform: translateY(16px); } }
+    @keyframes h-phone-side { from { opacity: 0; transform: translateX(40px); } }
+    @keyframes h-from-pin { from { opacity: 0; transform: translate(var(--h-px, -28px), 0) scale(.92); } }
+    @keyframes h-draw-y { from { transform: scaleY(0); } }
+    @keyframes h-draw-x { from { transform: scaleX(0); } }
+    @keyframes h-drop { from { opacity: 0; transform: translateY(-40px); } }
+    @keyframes h-ring { from { opacity: .55; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
+
+    #inicio > div:not(.h-map) { position: relative; z-index: 1; }
+    .h-map { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .h-map-v, .h-map-h { position: absolute; background: rgba(255, 255, 255, .09); }
+    .h-map-v { top: 0; bottom: 0; width: 14px; transform-origin: top; }
+    .h-map-h { left: 0; right: 0; height: 14px; transform-origin: left; }
+    .h-pin, .h-ring { display: none; position: absolute; left: calc(56% + 7px); top: calc(56% + 7px); }
+    .h-pin { width: 44px; height: 44px; margin: -42px 0 0 -22px; color: #B1FC0D; }
+    .h-pin svg { width: 100%; height: 100%; }
+    .h-ring { width: 72px; height: 72px; border: 2px solid #B1FC0D; border-radius: 999px; opacity: 0; transform: translate(-50%, -50%); }
+    @media (min-width: 1024px) { .h-pin, .h-ring { display: block; } }
+
+    .js .h-map-v { animation: h-draw-y 900ms var(--ease-out) both; }
+    .js .h-map-v + .h-map-v { animation-delay: 60ms; }
+    .js .h-map-h { animation: h-draw-x 900ms var(--ease-out) 80ms both; }
+    .js .h-map-h + .h-map-h { animation-delay: 130ms; }
+    .js .h-pin { animation: h-drop 600ms var(--ease-spring) 500ms both; }
+    .js .h-ring { animation: h-ring 800ms var(--ease-out) 950ms both; }
+    .js .h-copy > * { animation: h-up 600ms var(--ease-out) both; }
+    .js .h-copy > [data-b="eyebrow"] { animation-delay: 300ms; }
+    .js .h-copy > h1 { animation-delay: 370ms; }
+    .js .h-copy > [data-b="lead"] { animation-delay: 430ms; }
+    .js .h-copy > [data-b="cta"] { animation-delay: 480ms; }
+    .js .h-copy > [data-b="note"] { animation-delay: 520ms; }
+    .js .h-phone .phone { animation: h-phone-side 800ms var(--ease-drawer) 700ms both; }
+    /* Chips saem do lado do pino e ficam parados */
+    .js [data-chip="1"] { animation: h-from-pin 500ms var(--ease-out) 1250ms both; }
+    .js [data-chip="3"] { animation: h-from-pin 500ms var(--ease-out) 1340ms both; }
+    .js [data-chip="2"] { --h-px: -56px; animation: h-from-pin 500ms var(--ease-out) 1420ms both; }
+    /* No celular o mockup fica abaixo da dobra: a cena dele só começa quando aparece na tela */
+    .js .h-phone:not(.is-in) .phone, .js .h-phone:not(.is-in) [data-chip] { animation-play-state: paused; }
+
+    /* Mapa ilustrativo */
+    .mapa {
+      background-color: #F9FAF5;
+      background-image:
+        linear-gradient(#DCE2E8 2px, transparent 2px),
+        linear-gradient(90deg, #DCE2E8 2px, transparent 2px);
+      background-size: 34px 34px;
+    }
+
+    /* Acordeão: a resposta abre com altura suave onde o navegador permite; nos outros, abre na hora */
+    details summary { list-style: none; cursor: pointer; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform 250ms var(--ease-out); }
+    @supports selector(::details-content) {
+      details { interpolate-size: allow-keywords; }
+      details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 250ms var(--ease-out), opacity 250ms var(--ease-out), content-visibility 250ms allow-discrete; }
+      details[open]::details-content { height: auto; opacity: 1; }
+    }
+
+    /* Números de resultado: dígitos de largura fixa */
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Seleção de texto na cor da marca, legível no branco e no roxo */
+    ::selection { background: #B1FC0D; color: #11233D; }
+
+    /* ===== Cenas que tocam uma vez ao entrar na tela ([data-cena] ganha .is-in) ===== */
+    .js [data-cena]:not(.is-in) *, .js [data-cena]:not(.is-in) *::before, .js [data-cena]:not(.is-in) *::after { animation-play-state: paused; }
+    @keyframes c-scale-x { from { transform: scaleX(0); } }
+    @keyframes c-scale-y { from { transform: scaleY(0); } }
+    @keyframes c-drop { from { opacity: 0; translate: 0 -24px; } }
+    @keyframes c-pop { from { opacity: 0; transform: scale(.9); } }
+    @keyframes c-rise { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes c-join { from { opacity: 0; transform: translateX(-12px); } }
+    @keyframes c-wipe-y { from { clip-path: inset(0 0 100% 0); } }
+    @keyframes c-dim { from { opacity: .4; } }
+
+    /* Momento 1 · Como funciona: cada tela mostra o próprio passo acontecendo */
+    #como-funciona li { --d: 0ms; }
+    @media (min-width: 768px) { #como-funciona li:nth-child(2) { --d: 140ms; } #como-funciona li:nth-child(3) { --d: 260ms; } }
+    .js .m-seg { transform-origin: left; animation: c-scale-x 500ms var(--ease-out) var(--d) both; }
+    .js .m-pin { animation: c-drop 500ms var(--ease-spring) calc(var(--d) + 220ms) both; }
+    .js .m-foto { animation: c-pop 300ms var(--ease-out) calc(var(--d) + 220ms) both; }
+    .js .m-foto + .m-foto { animation-delay: calc(var(--d) + 290ms); }
+    .js .m-card { animation: c-rise 400ms var(--ease-out) calc(var(--d) + 220ms) both; }
+    .js .m-card + .m-card { animation-delay: calc(var(--d) + 310ms); }
+    /* Ocorrência × Relato: o fio se desenha e os relatos se juntam à ocorrência */
+    .m-fio::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed #B1FC0D; }
+    .js .m-fio::before { animation: c-wipe-y 600ms var(--ease-out) both; }
+    .js .m-relato { animation: c-join 400ms var(--ease-out) 150ms both; }
+    .js .m-relato:nth-child(2) { animation-delay: 260ms; }
+    .js .m-relato:nth-child(3) { animation-delay: 350ms; }
+
+    /* Momento 2 · Ciclo de uma ocorrência: o status avança até os vizinhos */
+    .ciclo-passo { position: relative; --t: 0ms; }
+    .ciclo-passo:nth-child(2) { --t: 600ms; }
+    .ciclo-passo:nth-child(3) { --t: 1200ms; }
+    .ciclo-passo:nth-child(4) { --t: 1800ms; }
+    .ciclo-no { position: relative; display: block; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #DCE2E8; background: #fff; }
+    .ciclo-luz { position: absolute; inset: 2px; border-radius: 999px; background: #3119FC; }
+    .ciclo-passo:last-child .ciclo-luz { background: #11233D; }
+    .ciclo-passo:not(:last-child)::before, .ciclo-passo:not(:last-child)::after {
+      content: ""; position: absolute; left: 9px; top: 24px; bottom: -20px; width: 2px; background: #DCE2E8; transform-origin: top;
+    }
+    .ciclo-passo:not(:last-child)::after { background: #3119FC; }
+    @media (min-width: 640px) {
+      .ciclo-passo:not(:last-child)::before, .ciclo-passo:not(:last-child)::after { left: 24px; right: -12px; top: 9px; bottom: auto; width: auto; height: 2px; transform-origin: left; }
+    }
+    .js .ciclo-luz { animation: c-pop 260ms var(--ease-out) var(--t) both; }
+    .js .ciclo-rotulo { animation: c-dim 260ms var(--ease-out) var(--t) both; }
+    .js .ciclo-passo:not(:last-child)::after { animation: c-scale-y 400ms var(--ease-in-out) calc(var(--t) + 200ms) both; }
+    @media (min-width: 640px) { .js .ciclo-passo:not(:last-child)::after { animation-name: c-scale-x; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      [data-cena] *, [data-cena] *::before, [data-cena] *::after { animation: none !important; }
+      .press.press, .nav-ind.is-ready { transition: none; }
+      .press:active { transform: none; }
+      details::details-content { transition: none !important; }
+      /* Hero: tudo já no estado final, sem deslocamento */
+      #inicio, #inicio * { animation: none !important; }
+      .h-ring { display: none !important; }
+      .chevron { transition: none; }
+    }
+  </style>
+</head>
+
+<body class="bg-white font-sans text-corpo font-medium">
+
+  <!-- Ícones de linha (sprite) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+    <defs>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></symbol>
+      <symbol id="i-megafone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+      <symbol id="i-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
+      <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-trofeu" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+      <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+      <symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-papel" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+      <symbol id="i-sem-resposta" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m14.5 7.5-5 5M9.5 7.5l5 5"/></symbol>
+      <symbol id="i-orgao" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></symbol>
+      <symbol id="i-predio" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+      <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+      <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-anonimo" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+      <symbol id="i-banco" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-livro" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="i-externo" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-lampada" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+      <symbol id="i-cone" viewBox="0 0 24 24"><path d="M9.3 6.2 4.5 20h15L14.7 6.2a2 2 0 0 0-1.9-1.2h-1.6a2 2 0 0 0-1.9 1.2Z"/><path d="M7.5 13h9M3 20h18"/></symbol>
+      <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-arvore" viewBox="0 0 24 24"><path d="M12 22v-7"/><path d="M8 15h8a4 4 0 0 0 1.6-7.7A5.5 5.5 0 0 0 6.4 7.3 4 4 0 0 0 8 15Z"/></symbol>
+      <symbol id="i-placa" viewBox="0 0 24 24"><path d="M12 13v9M12 2v3"/><path d="M18 5H6a1 1 0 0 0-.7.3L3 7.6a.6.6 0 0 0 0 .8l2.3 2.3A1 1 0 0 0 6 11h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/></symbol>
+      <symbol id="i-pontos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-mira" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+      <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-reabrir" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-mapa" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+      <symbol id="i-pessoas" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    </defs>
+  </svg>
+
+  <a href="#conteudo" class="skip rounded-full bg-navy px-4 py-2 text-sm font-bold text-white">Pular para o conteúdo</a>
+
+  <!-- 1. HEADER -->
+  <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-borda/80 bg-white/95 backdrop-blur-sm">
+    <div class="topo-linha mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-5 lg:px-8">
+      <a href="#inicio" class="flex min-w-0 items-center gap-2" aria-label="UrbApp, voltar ao início">
+        <img src="assets/logo-colorido.svg" alt="" width="36" height="36" class="h-9 w-9 shrink-0" />
+        <span class="topo-nome text-lg font-extrabold tracking-tight text-navy">UrbApp</span>
+      </a>
+
+      <nav aria-label="Seções da página" class="hidden lg:block">
+        <ul class="relative flex items-center gap-7 text-[15px] font-semibold text-navy">
+          <span class="nav-ind" aria-hidden="true"></span>
+          <li><a class="transition-colors hover:text-roxo" href="#como-funciona">Como funciona</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#funcionalidades">Funcionalidades</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#instituicoes">Instituições</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#transparencia">Transparência</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#sobre">Sobre o projeto</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+           aria-label="Baixar o app"
+           class="press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-limao px-4 py-2.5 text-sm font-extrabold text-navy transition hover:brightness-95 sm:px-5">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+          <span class="topo-cta-rotulo">Baixar o app</span>
+        </a>
+        <button id="menu-botao" type="button" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-borda text-navy lg:hidden"
+                aria-expanded="false" aria-controls="menu-mobile" aria-label="Abrir menu">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><use id="menu-icone" href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="menu-mobile" aria-label="Seções da página" class="hidden border-t border-borda bg-white lg:hidden">
+      <ul class="mx-auto flex max-w-site flex-col px-5 py-3 text-base font-semibold text-navy">
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#como-funciona">Como funciona</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#funcionalidades">Funcionalidades</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#instituicoes">Instituições</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#transparencia">Transparência</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#sobre">Sobre o projeto</a></li>
+        <li class="pt-2">
+          <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+             class="press flex min-h-11 items-center justify-center gap-2 rounded-full bg-limao px-5 py-3 font-extrabold text-navy">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+            Baixar o app
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+  <p><a class="link" href="index.html">UrbApp · Registre, acompanhe e confirme a solução de problemas urbanos</a></p>
+  <section class="credits-list" id="credits" aria-labelledby="credits-h">
+    <h1 id="credits-h">Créditos das fotos</h1>
+    <p>Fotos do Wikimedia Commons usadas na página. Os vídeos das seções “O problema” e “Funcionalidades” são montados a partir delas; o vídeo da rua inclui a foto de Frankie Fouganthin e, por isso, segue a mesma licença (CC BY-SA 4.0).</p>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Pothole_in_an_asphalt_pavement.jpg">Frankie Fouganthin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Pothole_on_local_Road_in_County_Monaghan.jpg">Computerfan0</a>, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Street_Lamp.jpg">SAF1999</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Rua_Vereador_Zely_Miranda_-_Green_valley_Rio_Bonito_RJ.jpg">Corcel77</a>, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
+    </ul>
+  </section>
+</main>
+
+  <!-- 13. FOOTER -->
+  <footer class="border-t border-borda bg-white py-10">
+    <div class="mx-auto flex max-w-site flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-colorido.svg" alt="" width="40" height="40" class="h-10 w-10" loading="lazy" />
+        <p class="text-sm font-semibold text-navy"><span class="font-extrabold">UrbApp</span> · Trabalho de Curso · Ciência da Computação · UNIP · 2026</p>
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-navy">
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="https://drive.google.com/file/d/1N_BBvcSLvWXD6FdgKLgnuEg7yvcxT_05/view" target="_blank" rel="noopener"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-livro"/></svg>Ler o TCC</a></li>
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="https://github.com/UrbApp-tcc/urbapp-repository" target="_blank" rel="noopener"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="#inicio">Voltar ao topo</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- QR code do link do APK, desenhado como SVG -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var alvo = document.getElementById('qr');
+      if (!alvo || typeof qrcode !== 'function') return;
+      var qr = qrcode(0, 'M');
+      qr.addData('https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view');
+      qr.make();
+      var n = qr.getModuleCount(), m = 4, d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+      var t = n + m * 2;
+      alvo.innerHTML = '<svg viewBox="0 0 ' + t + ' ' + t + '" width="168" height="168" role="img" aria-label="QR code com o link para baixar o APK do UrbApp" shape-rendering="crispEdges"><rect width="' + t + '" height="' + t + '" fill="#FFFFFF"/><path fill="#000000" d="' + d + '"/></svg>';
+    });
+  </script>
+  <script>
+    (function () {
+      var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var temIO = 'IntersectionObserver' in window;
+      var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+      // Menu mobile: desce 8px e aparece (200ms); some mais rápido (150ms)
+      var botao = document.getElementById('menu-botao');
+      var menu = document.getElementById('menu-mobile');
+      var icone = document.getElementById('menu-icone');
+      var animMenu = null;
+      function animar(de, para, dur, fim) {
+        if (animMenu) animMenu.cancel();
+        if (reduzir || !menu.animate) { if (fim) fim(); return; }
+        animMenu = menu.animate([de, para], { duration: dur, easing: EASE_OUT });
+        animMenu.onfinish = function () { animMenu = null; if (fim) fim(); };
+      }
+      var fechado = { opacity: 0, transform: 'translateY(-8px)' }, aberto = { opacity: 1, transform: 'none' };
+      function fecharMenu() {
+        botao.setAttribute('aria-expanded', 'false');
+        botao.setAttribute('aria-label', 'Abrir menu');
+        icone.setAttribute('href', '#i-menu');
+        animar(aberto, fechado, 150, function () {
+          if (botao.getAttribute('aria-expanded') === 'false') menu.classList.add('hidden');
+        });
+      }
+      botao.addEventListener('click', function () {
+        if (botao.getAttribute('aria-expanded') === 'true') { fecharMenu(); return; }
+        menu.classList.remove('hidden');
+        botao.setAttribute('aria-expanded', 'true');
+        botao.setAttribute('aria-label', 'Fechar menu');
+        icone.setAttribute('href', '#i-fechar');
+        animar(fechado, aberto, 200);
+      });
+      menu.addEventListener('click', function (e) { if (e.target.closest('a')) fecharMenu(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && botao.getAttribute('aria-expanded') === 'true') { fecharMenu(); botao.focus(); }
+      });
+
+      var cenas = document.querySelectorAll('[data-cena]');
+      var heroCelular = document.querySelector('.h-phone');
+      if (!temIO) {
+        if (heroCelular) heroCelular.classList.add('is-in');
+        [].forEach.call(cenas, function (el) { el.classList.add('is-in'); });
+        return;
+      }
+
+      // Uma vez só: hero (celular) e cenas tocam quando aparecem
+      function umaVez(lista, limiar, acao) {
+        var obs = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            acao(en.target);
+            obs.unobserve(en.target);
+          });
+        }, { threshold: limiar });
+        [].forEach.call(lista, function (el) { obs.observe(el); });
+      }
+      function entrar(el) { el.classList.add('is-in'); }
+      if (heroCelular) umaVez([heroCelular], 0.35, entrar);
+      umaVez(cenas, 0.4, entrar);
+
+      // Indicador da seção ativa no menu do desktop
+      var nav = document.querySelector('#topo nav ul');
+      var ind = nav && nav.querySelector('.nav-ind');
+      if (ind) {
+        var links = [].slice.call(nav.querySelectorAll('a[href^="#"]'));
+        var ativo = null;
+        function marcar(link) {
+          if (link === ativo) return;
+          if (ativo) ativo.removeAttribute('aria-current');
+          ativo = link;
+          if (!link) { ind.style.opacity = '0'; return; }
+          link.setAttribute('aria-current', 'true');
+          ind.style.transform = 'translateX(' + link.offsetLeft + 'px) scaleX(' + link.offsetWidth + ')';
+          ind.style.opacity = '1';
+          if (!ind.classList.contains('is-ready')) requestAnimationFrame(function () { ind.classList.add('is-ready'); });
+        }
+        var visiveis = {};
+        var obsSecao = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (en) { visiveis[en.target.id] = en.isIntersecting; });
+          var achado = null;
+          links.forEach(function (a) { if (!achado && visiveis[a.getAttribute('href').slice(1)]) achado = a; });
+          marcar(achado);
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        links.forEach(function (a) {
+          var secao = document.getElementById(a.getAttribute('href').slice(1));
+          if (secao) obsSecao.observe(secao);
+        });
+        window.addEventListener('resize', function () { var a = ativo; ativo = null; marcar(a); });
+      }
+    })();
+  </script>
+</body>
+</html>

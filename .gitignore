@@ -1,0 +1,9 @@
+# Só o site vai para o repositório (GitHub Pages); o resto é material de trabalho
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/credits.html
+!/assets/
+/assets/img/credits.json
+/assets/video/registrar.webm

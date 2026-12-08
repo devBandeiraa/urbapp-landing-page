@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UrbApp · Registre, acompanhe e confirme a solução de problemas urbanos</title>
+  <meta name="description" content="UrbApp é uma plataforma para registrar problemas urbanos com localização e fotos, acompanhar o que o poder público faz e validar a resolução junto com os vizinhos. Protótipo funcional para Android e web, desenvolvido como Trabalho de Curso na UNIP." />
+  <meta name="theme-color" content="#3119FC" />
+
+  <!-- Open Graph. ⚠️ Depois de publicar, troque os caminhos relativos pela URL absoluta do site. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="UrbApp · Viu um problema na sua cidade? Registre, acompanhe e confirme a solução." />
+  <meta property="og:description" content="Registre problemas urbanos com localização e fotos, acompanhe o retorno do poder público e confirme a resolução junto com os vizinhos." />
+  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo do UrbApp, um pin de localização com prédios, sobre fundo roxo." />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      // hover só onde existe mouse: no toque, o estado de hover não fica preso depois do toque
+      future: { hoverOnlyWhenSupported: true },
+      theme: {
+        extend: {
+          colors: {
+            roxo: '#3119FC',
+            limao: '#B1FC0D',
+            navy: '#11233D',
+            corpo: '#526277',
+            borda: '#DCE2E8',
+            canvas: '#F9FAF5',
+            alerta: '#FF0000',
+          },
+          fontFamily: { sans: ['Manrope', 'Manrope Fallback', 'system-ui', 'sans-serif'] },
+          maxWidth: { site: '76rem' },
+        },
+      },
+    };
+  </script>
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    /* Fallback com as medidas da Manrope: quando a fonte chega, o texto troca de desenho mas não de tamanho.
+       Valores medidos (texto desta página, Manrope vs Arial / Arial Bold; Manrope: ascent 2132, descent 600, em 2000). */
+    @font-face { font-family: "Manrope Fallback"; font-weight: 100 500; src: local("Arial"), local("ArialMT"); size-adjust: 102.96%; ascent-override: 103.54%; descent-override: 29.14%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.36%; ascent-override: 107.29%; descent-override: 30.19%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.38%; ascent-override: 107.27%; descent-override: 30.19%; line-gap-override: 0%; }
+    @font-face { font-family: "Manrope Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 100.99%; ascent-override: 105.56%; descent-override: 29.71%; line-gap-override: 0%; }
+
+    html { scroll-padding-top: 5rem; }
+    body { -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+    /* Grade de uma coluna (celular) que encolhe com a tela: texto ampliado quebra em vez de alargar a página.
+       :where() deixa qualquer classe grid-cols-* do Tailwind valer por cima. */
+    :where(.grid) { grid-template-columns: minmax(0, 1fr); }
+
+    /* Foco visível: roxo em fundos claros, limão em fundos roxos */
+    :focus-visible { outline: 3px solid #3119FC; outline-offset: 3px; border-radius: 6px; }
+    .sobre-roxo :focus-visible { outline-color: #B1FC0D; }
+
+    /* Link de pular para o conteúdo */
+    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; }
+    .skip:focus { top: 1rem; }
+
+    /* Toque no celular: sem flash cinza, sem atraso de duplo toque, rótulo de botão não seleciona */
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    a, button, summary { touch-action: manipulation; }
+    button, summary, .press { -webkit-user-select: none; user-select: none; }
+
+    /* Pressionar: o botão afunda de leve, em qualquer tipo de entrada */
+    .press.press { transition-property: color, background-color, border-color, filter, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+    .press:active { transform: scale(.97); }
+
+    /* Header estreito ou texto ampliado: o botão do menu nunca sai da tela.
+       As medidas são em em do próprio header, então acompanham o tamanho de fonte escolhido pela pessoa. */
+    .topo-linha { container: topo / inline-size; }
+    @container topo (max-width: 20.5em) { .topo-cta-rotulo { display: none; } }
+    @container topo (max-width: 13.5em) { .topo-nome { display: none; } }
+
+    /* Hero: com texto grande, a coluna do texto encolhe junto com a tela e palavras longas quebram com hífen */
+    .h-copy { min-width: 0; }
+    .h-copy h1 { hyphens: auto; overflow-wrap: break-word; }
+
+    /* Indicador da seção ativa no menu (desktop) */
+    .nav-ind { position: absolute; left: 0; bottom: -8px; width: 1px; height: 2px; border-radius: 2px; background: #3119FC; transform-origin: left; opacity: 0; pointer-events: none; }
+    .nav-ind.is-ready { transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out); }
+    #topo nav a[aria-current="true"] { color: #3119FC; }
+
+    /* Moldura de celular (sem marca de fabricante) */
+    .phone {
+      position: relative; width: 100%; aspect-ratio: 9 / 19;
+      background: #11233D; border-radius: 2.4rem; padding: .6rem;
+      box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55);
+    }
+    .phone::before {
+      content: ""; position: absolute; top: 1.05rem; left: 50%; transform: translateX(-50%);
+      width: 28%; height: .9rem; background: #11233D; border-radius: 999px; z-index: 2;
+    }
+    .phone-screen {
+      position: relative; height: 100%; overflow: hidden; border-radius: 1.9rem;
+      background: #F9FAF5; font-size: 11px; line-height: 1.35; color: #11233D;
+    }
+    /* Moldura para capturas reais: segue a proporção da imagem, sem cortar */
+    .phone-captura { aspect-ratio: auto; }
+    .phone-captura .phone-screen { height: auto; padding-top: 1.9rem; background: #FFFFFF; }
+    .phone-captura img { display: block; width: 100%; height: auto; }
+
+    /* ===== Tokens de movimento ===== */
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      /* cenas e entradas que explicam algo: chega a 90% na metade do tempo (cliques e menus seguem no --ease-out) */
+      --ease-cena: cubic-bezier(0.33, 1, 0.68, 1);
+      /* spring leve (~4% de overshoot), só para gestos físicos e momentos raros */
+      --ease-spring: linear(0, 0.0516, 0.1731, 0.3253, 0.4815, 0.6252, 0.7478, 0.8458, 0.9197, 0.972, 1.0063, 1.0264, 1.036, 1.0384, 1.0362, 1.0314, 1.0255, 1.0195, 1.0141, 1.0094, 1.0057, 1.0029, 1.001, 1, 1);
+      --dur-micro: 160ms;
+      --dur-base: 240ms;
+      --dur-hero: 700ms;
+    }
+
+    /* ===== Entrada do hero: a cidade aparece, o pino marca o lugar, o app chega ===== */
+    @keyframes h-up { from { opacity: 0; transform: translateY(16px); } }
+    @keyframes h-phone-side { from { opacity: 0; transform: translateX(40px); } }
+    @keyframes h-from-pin { from { opacity: 0; transform: translate(var(--h-px, -28px), 0) scale(.92); } }
+    @keyframes h-draw-y { from { transform: scaleY(0); } }
+    @keyframes h-draw-x { from { transform: scaleX(0); } }
+    @keyframes h-drop { from { opacity: 0; transform: translateY(-40px); } }
+    @keyframes h-ring { from { opacity: .55; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
+
+    #inicio > div:not(.h-map) { position: relative; z-index: 1; }
+    .h-map { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .h-map-v, .h-map-h { position: absolute; background: rgba(255, 255, 255, .09); }
+    .h-map-v { top: 0; bottom: 0; width: 14px; transform-origin: top; }
+    .h-map-h { left: 0; right: 0; height: 14px; transform-origin: left; }
+    .h-pin, .h-ring { display: none; position: absolute; left: calc(56% + 7px); top: calc(56% + 7px); }
+    .h-pin { width: 44px; height: 44px; margin: -42px 0 0 -22px; color: #B1FC0D; }
+    .h-pin svg { width: 100%; height: 100%; }
+    .h-ring { width: 72px; height: 72px; border: 2px solid #B1FC0D; border-radius: 999px; opacity: 0; transform: translate(-50%, -50%); }
+    @media (min-width: 1024px) { .h-pin, .h-ring { display: block; } }
+
+    .js .h-map-v { animation: h-draw-y 1100ms var(--ease-cena) both; }
+    .js .h-map-v + .h-map-v { animation-delay: 80ms; }
+    .js .h-map-h { animation: h-draw-x 1100ms var(--ease-cena) 110ms both; }
+    .js .h-map-h + .h-map-h { animation-delay: 180ms; }
+    .js .h-pin { animation: h-drop 750ms var(--ease-spring) 700ms both; }
+    .js .h-ring { animation: h-ring 1000ms var(--ease-cena) 1250ms both; }
+    .js .h-copy > * { animation: h-up 800ms var(--ease-cena) both; }
+    .js .h-copy > [data-b="eyebrow"] { animation-delay: 300ms; }
+    .js .h-copy > h1 { animation-delay: 420ms; }
+    .js .h-copy > [data-b="lead"] { animation-delay: 540ms; }
+    .js .h-copy > [data-b="cta"] { animation-delay: 660ms; }
+    .js .h-copy > [data-b="note"] { animation-delay: 760ms; }
+    .js .h-phone .phone { animation: h-phone-side 1000ms var(--ease-drawer) 900ms both; }
+    /* Chips saem do lado do pino e ficam parados */
+    .js [data-chip="1"] { animation: h-from-pin 650ms var(--ease-cena) 1600ms both; }
+    .js [data-chip="3"] { animation: h-from-pin 650ms var(--ease-cena) 1720ms both; }
+    .js [data-chip="2"] { --h-px: -56px; animation: h-from-pin 650ms var(--ease-cena) 1840ms both; }
+    /* No celular o mockup fica abaixo da dobra: a cena dele só começa quando aparece na tela */
+    .js .h-phone:not(.is-in) .phone, .js .h-phone:not(.is-in) [data-chip] { animation-play-state: paused; }
+
+    /* Mapa ilustrativo */
+    .mapa {
+      background-color: #F9FAF5;
+      background-image:
+        linear-gradient(#DCE2E8 2px, transparent 2px),
+        linear-gradient(90deg, #DCE2E8 2px, transparent 2px);
+      background-size: 34px 34px;
+    }
+
+    /* Acordeão: a resposta abre com altura suave onde o navegador permite; nos outros, abre na hora */
+    details summary { list-style: none; cursor: pointer; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform 250ms var(--ease-out); }
+    @supports selector(::details-content) {
+      details { interpolate-size: allow-keywords; }
+      details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 250ms var(--ease-out), opacity 250ms var(--ease-out), content-visibility 250ms allow-discrete; }
+      details[open]::details-content { height: auto; opacity: 1; }
+    }
+
+    /* Números de resultado: dígitos de largura fixa */
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Seleção de texto na cor da marca, legível no branco e no roxo */
+    ::selection { background: #B1FC0D; color: #11233D; }
+
+    /* ===== Cenas que tocam uma vez ao entrar na tela ([data-cena] ganha .is-in) ===== */
+    .js [data-cena]:not(.is-in) *, .js [data-cena]:not(.is-in) *::before, .js [data-cena]:not(.is-in) *::after { animation-play-state: paused; }
+    @keyframes c-scale-x { from { transform: scaleX(0); } }
+    @keyframes c-scale-y { from { transform: scaleY(0); } }
+    @keyframes c-drop { from { opacity: 0; translate: 0 -24px; } }
+    @keyframes c-pop { from { opacity: 0; transform: scale(.9); } }
+    @keyframes c-rise { from { opacity: 0; transform: translateY(16px); } }
+    @keyframes c-join { from { opacity: 0; transform: translateX(-16px); } }
+    @keyframes c-wipe-y { from { clip-path: inset(0 0 100% 0); } }
+    @keyframes c-dim { from { opacity: .4; } }
+
+    /* Momento 1 · Como funciona: cada tela mostra o próprio passo acontecendo; no desktop as três telas tocam uma depois da outra */
+    #como-funciona li { --d: 0ms; }
+    @media (min-width: 768px) { #como-funciona li:nth-child(2) { --d: 1100ms; } #como-funciona li:nth-child(3) { --d: 2200ms; } }
+    .js .m-seg { transform-origin: left; animation: c-scale-x 900ms var(--ease-cena) var(--d) both; }
+    .js .m-pin { animation: c-drop 900ms var(--ease-spring) calc(var(--d) + 500ms) both; }
+    .js .m-foto { animation: c-pop 600ms var(--ease-cena) calc(var(--d) + 500ms) both; }
+    .js .m-foto + .m-foto { animation-delay: calc(var(--d) + 800ms); }
+    .js .m-card { animation: c-rise 800ms var(--ease-cena) calc(var(--d) + 500ms) both; }
+    .js .m-card + .m-card { animation-delay: calc(var(--d) + 850ms); }
+    /* Ocorrência × Relato: o fio se desenha e os relatos se juntam à ocorrência */
+    .m-fio::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed #B1FC0D; }
+    .js .m-fio::before { animation: c-wipe-y 1200ms var(--ease-cena) both; }
+    .js .m-relato { animation: c-join 800ms var(--ease-cena) 500ms both; }
+    .js .m-relato:nth-child(2) { animation-delay: 900ms; }
+    .js .m-relato:nth-child(3) { animation-delay: 1300ms; }
+
+    /* Momento 2 · Ciclo de uma ocorrência: o status avança até os vizinhos */
+    .ciclo-passo { position: relative; --t: 0ms; }
+    .ciclo-passo:nth-child(2) { --t: 1100ms; }
+    .ciclo-passo:nth-child(3) { --t: 2200ms; }
+    .ciclo-passo:nth-child(4) { --t: 3300ms; }
+    .ciclo-no { position: relative; display: block; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #DCE2E8; background: #fff; }
+    .ciclo-luz { position: absolute; inset: 2px; border-radius: 999px; background: #3119FC; }
+    .ciclo-passo:last-child .ciclo-luz { background: #11233D; }
+    .ciclo-passo:not(:last-child)::before, .ciclo-passo:not(:last-child)::after {
+      content: ""; position: absolute; left: 9px; top: 24px; bottom: -20px; width: 2px; background: #DCE2E8; transform-origin: top;
+    }
+    .ciclo-passo:not(:last-child)::after { background: #3119FC; }
+    @media (min-width: 640px) {
+      .ciclo-passo:not(:last-child)::before, .ciclo-passo:not(:last-child)::after { left: 24px; right: -12px; top: 9px; bottom: auto; width: auto; height: 2px; transform-origin: left; }
+    }
+    .js .ciclo-luz { animation: c-pop 600ms var(--ease-cena) var(--t) both; }
+    .js .ciclo-rotulo { animation: c-dim 800ms var(--ease-cena) var(--t) both; }
+    .js .ciclo-passo:not(:last-child)::after { animation: c-scale-y 700ms var(--ease-in-out) calc(var(--t) + 400ms) both; }
+    @media (min-width: 640px) { .js .ciclo-passo:not(:last-child)::after { animation-name: c-scale-x; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      [data-cena] *, [data-cena] *::before, [data-cena] *::after { animation: none !important; }
+      .press.press, .nav-ind.is-ready { transition: none; }
+      .press:active { transform: none; }
+      details::details-content { transition: none !important; }
+      /* Hero: tudo já no estado final, sem deslocamento */
+      #inicio, #inicio * { animation: none !important; }
+      .h-ring { display: none !important; }
+      .chevron { transition: none; }
+    }
+  
+    /* ===== Nova identidade das seções (problema, funcionalidades, instituições, segurança, sobre) ===== */
+    .nv-eyebrow { display: inline-flex; align-items: center; gap: .625rem; font-size: .8125rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #3119FC; }
+    .nv-eyebrow::before { content: ""; flex: none; width: 1.25rem; height: 4px; border-radius: 2px; background: #B1FC0D; }
+    .nv-dark .nv-eyebrow { color: #B1FC0D; }
+    .nv-h2 { font-size: clamp(2.25rem, 1.3rem + 3.3vw, 3.75rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; color: #11233D; text-wrap: balance; }
+    .nv-dark .nv-h2 { color: #FFFFFF; }
+    .nv-intro { font-size: 1.125rem; line-height: 1.6; }
+    @media (min-width: 1024px) { .nv-intro { font-size: 1.25rem; } }
+    .nv-h3 { font-size: 1.375rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; color: #11233D; }
+    .nv-dark .nv-h3 { color: #FFFFFF; }
+
+    /* Botão de rever uma cena (as cenas tocam uma vez) */
+    .nv-replay { position: absolute; right: 1rem; bottom: 1rem; z-index: 3; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: rgba(255,255,255,.94); color: #11233D; font-size: .8125rem; font-weight: 800; box-shadow: 0 6px 20px -10px rgba(17,35,61,.5); }
+    @media (hover: hover) and (pointer: fine) { .nv-replay:hover { background: #FFFFFF; } }
+
+    /* --- O problema: a rua que vira registro --- */
+    .nv-rua { position: relative; overflow: hidden; border-radius: 1.75rem; aspect-ratio: 4 / 5; background: #1B3152; isolation: isolate; }
+    @media (min-width: 640px) { .nv-rua { aspect-ratio: 16 / 10; } }
+    @media (min-width: 1024px) { .nv-rua { aspect-ratio: 1216 / 560; border-radius: 2rem; } }
+    .nv-rua-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+    .nv-rua::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(17,35,61,0) 45%, rgba(17,35,61,.5)); pointer-events: none; }
+    .nv-rua-pino { position: absolute; z-index: 2; left: 34%; top: 50%; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin: -3.25rem 0 0 -1.625rem; border-radius: 999px 999px 999px 4px; transform: rotate(-45deg); background: #B1FC0D; color: #11233D; box-shadow: 0 10px 24px -8px rgba(0,0,0,.5); }
+    .nv-rua-pino svg { width: 1.5rem; height: 1.5rem; transform: rotate(45deg); }
+    .nv-rua-anel { position: absolute; z-index: 1; left: 34%; top: 50%; width: 4rem; height: 1.25rem; margin: -.625rem 0 0 -2rem; border-radius: 50%; background: rgba(177,252,13,.55); }
+    .nv-rua-pino, .nv-rua-anel { left: 46%; top: 46%; }
+    @media (max-width: 639px) { .nv-folha-gps { display: none !important; } }
+    @media (min-width: 640px) { .nv-rua-pino, .nv-rua-anel { left: 40%; top: 66%; } }
+    .nv-folha { position: absolute; z-index: 2; left: .75rem; right: .75rem; bottom: .75rem; padding: 1.125rem; border-radius: 1.375rem; background: #FFFFFF; color: #11233D; box-shadow: 0 24px 48px -24px rgba(0,0,0,.6); }
+    @media (min-width: 640px) { .nv-folha { left: auto; right: 1.75rem; bottom: 1.75rem; width: 21rem; padding: 1.375rem; } }
+    @media (min-width: 1024px) { .nv-folha { right: 2.5rem; bottom: 2.5rem; } }
+    .nv-chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; border: 1px solid #DCE2E8; padding: .3rem .7rem; font-size: .75rem; font-weight: 700; color: #11233D; background: #FFFFFF; }
+    .nv-chip svg { width: .875rem; height: .875rem; }
+    .nv-chip-on { position: relative; }
+    .nv-chip-on .nv-chip-cor { position: absolute; inset: -1px; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; background: #3119FC; color: #FFFFFF; }
+    .nv-rua .nv-replay { bottom: auto; top: 1rem; }
+
+    /* Dados da pesquisa */
+    .nv-dado { padding-block: 1.5rem; }
+    .nv-dado + .nv-dado { border-top: 2px solid rgba(17,35,61,.16); }
+    @media (min-width: 640px) { .nv-dado { padding: 0 2rem; } .nv-dado + .nv-dado { border-top: 0; border-left: 2px solid rgba(17,35,61,.16); } }
+    @media (min-width: 1024px) { .nv-dado { padding: 0 3rem; } }
+    .nv-dado-n { font-size: clamp(4rem, 2.4rem + 5.6vw, 7.5rem); line-height: .95; letter-spacing: -.055em; font-weight: 800; }
+
+    /* --- Funcionalidades: mosaico com o app em cada peça --- */
+    .nv-card { display: flex; flex-direction: column; min-width: 0; border-radius: 1.75rem; border: 1px solid #DCE2E8; background: #FFFFFF; padding: 1.5rem; }
+    @media (min-width: 1024px) { .nv-card { padding: 2rem; } }
+    .nv-card > p { margin-top: .5rem; line-height: 1.6; }
+    .nv-ico { width: 2rem; height: 2rem; color: #3119FC; }
+    .nv-painel { position: relative; margin-top: 1.75rem; border-radius: 1.25rem; background: #F9FAF5; overflow: hidden; }
+    .nv-painel-mini { display: grid; place-items: center; min-height: 8.5rem; padding: 1rem; }
+    .nv-painel-foto { flex: 1; min-height: 22rem; background: #1B3152; }
+    .nv-painel-foto > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+    .nv-painel-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17,35,61,0) 35%, rgba(17,35,61,.45)); }
+    /* Imagens que viram vídeo: a foto é o pôster; o vídeo entra por cima quando começa a tocar */
+    .nv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease-out); }
+    .nv-video.is-on { opacity: 1; }
+    .nv-rua-video { object-position: 50% 78%; }
+    .nv-registrar-video { object-position: 50% 30%; }
+    @media (prefers-reduced-motion: reduce) { .nv-video { display: none; } }
+    /* recria as animações de uma cena (Ver de novo, ou o vídeo que não veio): a foto de fundo não pula */
+    .nv-zera *:not(.nv-rua-foto), .nv-zera *::before, .nv-zera *::after { animation: none !important; }
+    .nv-tela { position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: 1rem; padding: 1rem; border-radius: 1.125rem; background: #FFFFFF; color: #11233D; box-shadow: 0 18px 40px -20px rgba(0,0,0,.6); }
+    @media (min-width: 640px) { .nv-tela { left: auto; width: 17rem; } }
+    .nv-thumb { aspect-ratio: 1; border-radius: .625rem; overflow: hidden; background: #F9FAF5; }
+    .nv-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .nv-thumb-vazio { border: 1.5px dashed #DCE2E8; background: transparent; display: grid; place-items: center; color: #526277; font-size: 1rem; font-weight: 700; }
+    .nv-validar { background: #B1FC0D; border-color: #B1FC0D; color: #11233D; }
+    .nv-validar > p { font-weight: 600; }
+    .nv-av { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; font-size: .75rem; font-weight: 800; border: 2px solid #B1FC0D; }
+    .nv-bolha { border-radius: 1rem 1rem 1rem .25rem; background: #FFFFFF; border: 1px solid #DCE2E8; padding: .5rem .75rem; font-size: .8125rem; font-weight: 600; color: #11233D; }
+    .nv-barra { height: .5rem; border-radius: 999px; background: #DCE2E8; overflow: hidden; }
+    .nv-barra > span { display: block; width: 68%; height: 100%; border-radius: inherit; background: #3119FC; transform-origin: left; }
+
+    /* --- Instituições: a ocorrência ligada a cada papel --- */
+    .nv-hub { position: relative; display: grid; gap: 1rem; }
+    .nv-hub-centro { position: relative; z-index: 1; align-self: center; border-radius: 1.5rem; background: #11233D; color: #FFFFFF; padding: 1.25rem; }
+    .nv-hub-fios { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: none; }
+    .nv-hub-fios path { fill: none; stroke: #3119FC; stroke-width: 2; stroke-dasharray: 5 6; }
+    .nv-hub-fios circle { fill: #B1FC0D; stroke: #11233D; stroke-width: 1.5; }
+    .nv-hub-papeis { position: relative; display: grid; gap: .75rem; padding-left: 1.5rem; }
+    .nv-hub-papeis::before { content: ""; position: absolute; left: .5rem; top: -1rem; bottom: 1.75rem; border-left: 1.5px dashed #3119FC; }
+    .nv-hub-papeis > li { position: relative; display: flex; gap: .875rem; align-items: flex-start; border-radius: 1.25rem; border: 1px solid #DCE2E8; background: #FFFFFF; padding: 1rem 1.125rem; }
+    .nv-hub-papeis > li::before { content: ""; position: absolute; left: -1rem; top: 1.75rem; width: 1rem; border-top: 1.5px dashed #3119FC; }
+    @media (min-width: 640px) {
+      .nv-hub { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 5rem; }
+      .nv-hub-fios { display: block; }
+      .nv-hub-papeis { padding-left: 0; }
+      .nv-hub-papeis::before, .nv-hub-papeis > li::before { display: none; }
+    }
+    .nv-quad { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: .875rem; background: #3119FC; color: #FFFFFF; }
+    .nv-quad svg { width: 1.25rem; height: 1.25rem; }
+
+    /* --- Segurança: faixa escura com três demonstrações --- */
+    .nv-card-escuro { display: flex; flex-direction: column; border-radius: 1.75rem; background: #1B3152; border: 1px solid rgba(255,255,255,.08); padding: .5rem .5rem 1.75rem; }
+    .nv-card-escuro > h3, .nv-card-escuro > p { padding-inline: 1.25rem; }
+    @media (min-width: 1024px) { .nv-card-escuro > h3, .nv-card-escuro > p { padding-inline: 1.5rem; } }
+    .nv-card-escuro > p { margin-top: .5rem; line-height: 1.6; color: rgba(255,255,255,.78); }
+    .nv-painel-escuro { position: relative; display: grid; place-items: center; min-height: 15rem; margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 1.25rem; overflow: hidden; background: radial-gradient(120% 90% at 20% 0%, rgba(49,25,252,.42), rgba(49,25,252,0) 60%), #0D1B30; }
+    .nv-painel-escuro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+    .nv-painel-escuro > img + * { position: relative; }
+    .nv-perfil { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .75rem; padding: .5rem .75rem; font-size: .8125rem; font-weight: 700; color: rgba(255,255,255,.82); background: rgba(255,255,255,.06); }
+    .nv-perfil-on { background: #B1FC0D; color: #11233D; }
+    .nv-log { font-variant-numeric: tabular-nums; font-size: .8125rem; }
+    .nv-log li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; padding: .6rem 0; border-top: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.86); font-weight: 600; }
+    .nv-log time { color: #B1FC0D; font-weight: 800; }
+    .nv-relato { width: 100%; max-width: 17rem; border-radius: 1.125rem; background: #FFFFFF; color: #11233D; padding: 1rem; box-shadow: 0 24px 40px -24px rgba(0,0,0,.7); }
+    .nv-autor { position: relative; display: flex; align-items: center; gap: .625rem; height: 2.25rem; }
+    .nv-autor > span { position: absolute; inset: 0; display: flex; align-items: center; gap: .625rem; }
+    .nv-autor-de { opacity: 0; }
+
+    /* --- Sobre: o documento do TC --- */
+    .nv-doc { position: relative; max-width: min(24rem, 78vw); margin-inline: auto; width: 100%; }
+    .nv-doc-folha { position: relative; z-index: 1; aspect-ratio: 210 / 297; border-radius: .75rem; background: #FFFFFF; border: 1px solid #DCE2E8; padding: 12% 11%; display: flex; flex-direction: column; box-shadow: 0 30px 60px -36px rgba(17,35,61,.45); }
+    .nv-doc::before, .nv-doc::after { content: ""; position: absolute; inset: 0; border-radius: .75rem; background: #FFFFFF; border: 1px solid #DCE2E8; }
+    .nv-doc::before { transform: translate(1.25rem, 1.25rem); background: #EEF0F3; }
+    .nv-doc::after { transform: translate(.625rem, .625rem); }
+    .nv-mono { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; border-radius: 999px; background: #11233D; color: #B1FC0D; font-weight: 800; font-size: 1rem; letter-spacing: .02em; }
+    .nv-trilha { position: relative; display: grid; gap: 1.5rem; }
+    .nv-trilha > li { position: relative; display: flex; gap: 1rem; align-items: flex-start; }
+    .nv-trilha > li:not(:last-child)::after { content: ""; position: absolute; left: 1.125rem; top: 2.5rem; bottom: -1.5rem; border-left: 2px solid #DCE2E8; }
+    .nv-passo { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #3119FC; color: #FFFFFF; font-weight: 800; font-size: .875rem; }
+
+    /* ===== Cenas da nova identidade (tocam uma vez; [data-cena] ganha .is-in) ===== */
+    @keyframes nv-zoom { from { transform: scale(1.08); } }
+    @keyframes nv-sobe { from { opacity: 0; transform: translateY(24px); } }
+    @keyframes nv-aparece { from { opacity: 0; } }
+    @keyframes nv-cai { from { opacity: 0; translate: 0 -40px; } }
+    @keyframes nv-onda { from { opacity: .6; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
+    @keyframes nv-fio { from { clip-path: inset(0 100% 0 0); } }
+    @keyframes nv-encher { from { transform: scaleX(0); } }
+    @keyframes nv-mais { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+    .js .nv-rua-foto { animation: nv-zoom 2400ms var(--ease-out) both; }
+    .js .nv-rua-pino { animation: nv-cai 700ms var(--ease-spring) calc(var(--v, 0ms) + 500ms) both; }
+    .js .nv-rua-anel { opacity: 0; animation: nv-onda 1100ms var(--ease-cena) calc(var(--v, 0ms) + 1150ms) both; }
+    .js .nv-folha { animation: nv-sobe 760ms var(--ease-cena) calc(var(--v, 0ms) + 1200ms) both; }
+    .js .nv-chip-cor { animation: nv-aparece 280ms var(--ease-cena) calc(var(--v, 0ms) + 2100ms) both; }
+    .js .nv-folha-gps { animation: nv-sobe 500ms var(--ease-cena) calc(var(--v, 0ms) + 2350ms) both; }
+    .js .nv-folha-btn { animation: nv-sobe 500ms var(--ease-cena) calc(var(--v, 0ms) + 2500ms) both; }
+    .js .nv-replay { animation: nv-aparece 400ms var(--ease-cena) calc(var(--v, 0ms) + 3200ms) both; }
+    .js .nv-thumb-in { animation: c-pop 600ms var(--ease-cena) calc(var(--v, 0ms) + var(--t, 400ms)) both; }
+    .js .nv-tela { animation: nv-sobe 900ms var(--ease-cena) calc(var(--v, 0ms) + 300ms) both; }
+    .js .nv-titulo-sug { animation: nv-sobe 800ms var(--ease-cena) calc(var(--v, 0ms) + 1800ms) both; }
+    .js .nv-validar-b { animation: c-pop 600ms var(--ease-cena) var(--t, 500ms) both; }
+    /* Cartões pequenos de Funcionalidades: lado a lado, tocam um depois do outro */
+    #funcionalidades .nv-card { --d: 0ms; }
+    @media (min-width: 640px) { #funcionalidades .nv-card:nth-child(5), #funcionalidades .nv-card:nth-child(7) { --d: 900ms; } }
+    @media (min-width: 1024px) { #funcionalidades .nv-card:nth-child(6) { --d: 1800ms; } #funcionalidades .nv-card:nth-child(7) { --d: 2700ms; } }
+    .js .nv-mais { animation: nv-mais 2000ms var(--ease-cena) calc(var(--d, 0ms) + 900ms) both; }
+    .js .nv-bolha { animation: nv-sobe 800ms var(--ease-cena) calc(var(--d, 0ms) + var(--t, 500ms)) both; }
+    .js .nv-barra > span { animation: nv-encher 1600ms var(--ease-cena) calc(var(--d, 0ms) + 500ms) both; }
+    .js .nv-alerta { animation: nv-cai 900ms var(--ease-cena) calc(var(--d, 0ms) + 500ms) both; }
+    /* Instituições: a ocorrência aparece, os fios saem dela e cada papel chega 0,4 s depois do anterior.
+       No celular não há fios, então os papéis chegam mais cedo (--f) */
+    .nv-hub { --f: 0ms; }
+    @media (min-width: 640px) { .nv-hub { --f: 600ms; } }
+    .js .nv-hub-centro { animation: c-pop 800ms var(--ease-cena) both; }
+    .js .nv-hub-fios { animation: nv-fio 1200ms var(--ease-in-out) 600ms both; }
+    .js .nv-hub-papeis > li { animation: c-join 800ms var(--ease-cena) calc(var(--f) + var(--t, 0ms)) both; }
+    .js .nv-perfil { animation: nv-sobe 450ms var(--ease-cena) var(--t, 0ms) both; }
+    @keyframes nv-de { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(6px); } }
+    .js .nv-autor-de { animation: nv-de 500ms var(--ease-cena) 1500ms both; }
+    .js .nv-autor-para { animation: nv-aparece 500ms var(--ease-cena) 1750ms both; }
+    .js .nv-log li { animation: nv-sobe 500ms var(--ease-cena) var(--t, 0ms) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .nv-replay { display: none; }
+    }
+    #funcionalidades .ciclo-rotulo svg { flex: none; }
+    @media (min-width: 640px) { #funcionalidades .nv-painel ol { grid-template-columns: 1fr 1fr 1.1fr 1.55fr; } }
+      /* Números que contam até o valor: o valor final, invisível, segura a largura (nada ao lado se mexe) */
+    .conta { display: inline-grid; }
+    .conta > [aria-hidden] { grid-area: 1 / 1; }
+    .conta-fim { visibility: hidden; }
+    .conta-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+
+<body class="bg-white font-sans text-corpo font-medium">
+
+  <!-- Ícones de linha (sprite) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+    <defs>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></symbol>
+      <symbol id="i-megafone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+      <symbol id="i-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
+      <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-trofeu" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+      <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+      <symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-papel" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+      <symbol id="i-sem-resposta" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m14.5 7.5-5 5M9.5 7.5l5 5"/></symbol>
+      <symbol id="i-orgao" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></symbol>
+      <symbol id="i-predio" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+      <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+      <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-anonimo" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+      <symbol id="i-banco" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-livro" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="i-externo" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-lampada" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+      <symbol id="i-cone" viewBox="0 0 24 24"><path d="M9.3 6.2 4.5 20h15L14.7 6.2a2 2 0 0 0-1.9-1.2h-1.6a2 2 0 0 0-1.9 1.2Z"/><path d="M7.5 13h9M3 20h18"/></symbol>
+      <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-arvore" viewBox="0 0 24 24"><path d="M12 22v-7"/><path d="M8 15h8a4 4 0 0 0 1.6-7.7A5.5 5.5 0 0 0 6.4 7.3 4 4 0 0 0 8 15Z"/></symbol>
+      <symbol id="i-placa" viewBox="0 0 24 24"><path d="M12 13v9M12 2v3"/><path d="M18 5H6a1 1 0 0 0-.7.3L3 7.6a.6.6 0 0 0 0 .8l2.3 2.3A1 1 0 0 0 6 11h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/></symbol>
+      <symbol id="i-pontos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-mira" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+      <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-reabrir" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-mapa" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+      <symbol id="i-pessoas" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    </defs>
+  </svg>
+
+  <a href="#conteudo" class="skip rounded-full bg-navy px-4 py-2 text-sm font-bold text-white">Pular para o conteúdo</a>
+
+  <!-- 1. HEADER -->
+  <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-borda/80 bg-white/95 backdrop-blur-sm">
+    <div class="topo-linha mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-5 lg:px-8">
+      <a href="#inicio" class="flex min-w-0 items-center gap-2" aria-label="UrbApp, voltar ao início">
+        <img src="assets/logo-colorido.svg" alt="" width="36" height="36" class="h-9 w-9 shrink-0" />
+        <span class="topo-nome text-lg font-extrabold tracking-tight text-navy">UrbApp</span>
+      </a>
+
+      <nav aria-label="Seções da página" class="hidden lg:block">
+        <ul class="relative flex items-center gap-7 text-[15px] font-semibold text-navy">
+          <span class="nav-ind" aria-hidden="true"></span>
+          <li><a class="transition-colors hover:text-roxo" href="#como-funciona">Como funciona</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#funcionalidades">Funcionalidades</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#instituicoes">Instituições</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#transparencia">Transparência</a></li>
+          <li><a class="transition-colors hover:text-roxo" href="#sobre">Sobre o projeto</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+           aria-label="Baixar o app"
+           class="press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-limao px-4 py-2.5 text-sm font-extrabold text-navy transition hover:brightness-95 sm:px-5">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+          <span class="topo-cta-rotulo">Baixar o app</span>
+        </a>
+        <button id="menu-botao" type="button" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-borda text-navy lg:hidden"
+                aria-expanded="false" aria-controls="menu-mobile" aria-label="Abrir menu">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><use id="menu-icone" href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="menu-mobile" aria-label="Seções da página" class="hidden border-t border-borda bg-white lg:hidden">
+      <ul class="mx-auto flex max-w-site flex-col px-5 py-3 text-base font-semibold text-navy">
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#como-funciona">Como funciona</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#funcionalidades">Funcionalidades</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#instituicoes">Instituições</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#transparencia">Transparência</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-canvas" href="#sobre">Sobre o projeto</a></li>
+        <li class="pt-2">
+          <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+             class="press flex min-h-11 items-center justify-center gap-2 rounded-full bg-limao px-5 py-3 font-extrabold text-navy">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+            Baixar o app
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- 2. HERO -->
+    <section id="inicio" class="sobre-roxo relative overflow-hidden bg-roxo pt-16 text-white">
+      <div class="h-map" aria-hidden="true"><span class="h-map-v" style="left:56%"></span><span class="h-map-v" style="left:88%"></span><span class="h-map-h" style="top:22%"></span><span class="h-map-h" style="top:56%"></span><span class="h-pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-6 8-12a8 8 0 0 0-16 0c0 6 8 12 8 12Z"/><circle cx="12" cy="10" r="3" fill="#3119FC"/></svg></span><span class="h-ring"></span></div>
+      <div class="mx-auto grid max-w-site items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10 lg:px-8 lg:pb-28 lg:pt-20">
+        <div class="h-copy relative">
+          <p data-b="eyebrow" class="inline-flex items-center gap-2 rounded-full border border-white/30 px-3.5 py-1.5 text-[13px] font-semibold text-white">
+            <span class="h-2 w-2 rounded-full bg-limao" aria-hidden="true"></span>
+            Protótipo funcional · Android e web
+          </p>
+          <h1 class="mt-6 text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+            Viu um problema na sua cidade?
+            <span class="text-limao">Registre, acompanhe e confirme a solução.</span>
+          </h1>
+          <p data-b="lead" class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
+            O UrbApp é uma plataforma para registrar problemas urbanos com localização e fotos, acompanhar o que o poder público faz com cada demanda e validar a resolução junto com os seus vizinhos.
+          </p>
+          <div data-b="cta" class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+               class="press inline-flex items-center justify-center gap-2.5 rounded-full bg-limao px-7 py-4 text-base font-extrabold text-navy transition hover:brightness-95">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+              Baixar APK (Android)
+            </a>
+            <a href="#como-funciona"
+               class="press inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-white/70 px-7 py-[14px] text-base font-bold text-white transition hover:bg-white hover:text-roxo">
+              Como funciona
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-seta-baixo"/></svg>
+            </a>
+          </div>
+          <p data-b="note" class="mt-5 text-sm text-white/75">Arquivo APK para Android. Projeto acadêmico, ainda não implantado em uma cidade.</p>
+        </div>
+
+        <!-- Mockup do feed -->
+        <div class="h-phone relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
+          <!-- substituir por captura real: feed de ocorrências -->
+          <div class="phone" role="img" aria-label="Ilustração da tela de feed do UrbApp, com ocorrências próximas e seus status.">
+            <div class="phone-screen" aria-hidden="true">
+              <div class="flex items-center justify-between bg-white px-4 pb-3 pt-9">
+                <div class="flex items-center gap-1.5">
+                  <img src="assets/logo-colorido.svg" alt="" class="h-6 w-6" />
+                  <span class="text-[13px] font-extrabold">UrbApp</span>
+                </div>
+                <svg class="h-4 w-4 text-navy" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sino"/></svg>
+              </div>
+              <div class="flex gap-1.5 overflow-hidden border-b border-borda bg-white px-4 pb-3">
+                <span class="shrink-0 rounded-full bg-roxo px-2.5 py-1 text-[10px] font-bold text-white">Perto de você</span>
+                <span class="shrink-0 rounded-full border border-borda px-2.5 py-1 text-[10px] font-semibold">Acompanhando</span>
+                <span class="shrink-0 rounded-full border border-borda px-2.5 py-1 text-[10px] font-semibold">Resolvidas</span>
+              </div>
+              <div class="space-y-2.5 p-3">
+                <div class="rounded-2xl border border-borda bg-white p-3">
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via</span>
+                    <span class="rounded-full bg-roxo/10 px-2 py-0.5 text-[9.5px] font-bold text-roxo">Em execução</span>
+                  </div>
+                  <p class="mt-2 text-[12px] font-extrabold">Buraco na faixa da direita</p>
+                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Perto de você</p>
+                  <div class="mt-2.5 flex gap-3 border-t border-borda pt-2 text-[10px] font-semibold text-corpo">
+                    <span>Apoiar</span><span>Comentar</span><span>Acompanhar</span>
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-borda bg-white p-3">
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lampada"/></svg>Iluminação</span>
+                    <span class="rounded-full border border-borda px-2 py-0.5 text-[9.5px] font-bold text-navy">Recebida</span>
+                  </div>
+                  <p class="mt-2 text-[12px] font-extrabold">Poste apagado na praça</p>
+                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>No seu bairro</p>
+                  <div class="mt-2.5 flex gap-3 border-t border-borda pt-2 text-[10px] font-semibold text-corpo">
+                    <span>Apoiar</span><span>Comentar</span><span>Acompanhar</span>
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-borda bg-white p-3">
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[9.5px] font-bold text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lixo"/></svg>Limpeza</span>
+                    <span class="rounded-full bg-limao px-2 py-0.5 text-[9.5px] font-bold text-navy">Confirmada</span>
+                  </div>
+                  <p class="mt-2 text-[12px] font-extrabold">Entulho na calçada</p>
+                  <p class="mt-0.5 flex items-center gap-1 text-[10px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Rua de trás</p>
+                </div>
+              </div>
+              <div class="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-roxo text-white shadow-lg">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chips flutuantes de status -->
+          <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <span data-chip="1" class="absolute -left-4 top-[18%] inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-navy shadow-xl sm:-left-16">
+              <span class="h-2 w-2 rounded-full bg-roxo"></span>Recebida
+            </span>
+            <span data-chip="2" class="absolute -right-3 top-[46%] inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-roxo shadow-xl sm:-right-14">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-historico"/></svg>Em execução
+            </span>
+            <span data-chip="3" class="absolute -left-2 bottom-[10%] inline-flex items-center gap-1.5 rounded-full bg-limao px-3.5 py-2 text-[13px] font-extrabold text-navy shadow-xl sm:-left-12">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Confirmada pelos vizinhos
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. O PROBLEMA -->
+    <section id="problema" aria-labelledby="problema-titulo" class="bg-white py-20 lg:py-32">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <h2 id="problema-titulo" class="nv-h2">Muita gente vê o problema. Pouca gente consegue reclamar.</h2>
+          </div>
+          <p class="nv-intro lg:pb-2">A pesquisa de campo da equipe apontou três barreiras entre o morador e o poder público.</p>
+        </div>
+
+        <!-- Vira vídeo na Fase 2: a rua, o pino e o registro (pôster = esta foto) -->
+        <div data-cena class="nv-rua mt-12 lg:mt-16">
+          <img class="nv-rua-foto" src="assets/img/photo-f143682681-960.jpg" srcset="assets/img/photo-f143682681-500.jpg 500w, assets/img/photo-f143682681-960.jpg 960w" sizes="(max-width: 639px) 150vw, (max-width: 1279px) 100vw, 1216px" width="960" height="722" alt="Rua de bairro com casas baixas, muros e postes, com morros ao fundo." loading="lazy" decoding="async" data-source="stand-in" data-subject="rua de bairro" />
+          <!-- vídeo (video-src/rua): a câmera desce a rua e chega ao buraco; a foto acima fica como pôster -->
+          <video class="nv-video nv-rua-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" data-nv-video="2400"><source src="assets/video/rua.webm" type="video/webm" /><source src="assets/video/rua.mp4" type="video/mp4" /></video>
+          <span class="nv-rua-anel" aria-hidden="true"></span>
+          <span class="nv-rua-pino" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg></span>
+          <div class="nv-folha" aria-hidden="true">
+            <p class="text-[15px] font-extrabold">Qual é o problema?</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="nv-chip nv-chip-on"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via<span class="nv-chip-cor"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via</span></span>
+              <span class="nv-chip"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lampada"/></svg>Iluminação</span>
+              <span class="nv-chip"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lixo"/></svg>Limpeza</span>
+            </div>
+            <p class="nv-folha-gps mt-3 flex items-center gap-2 rounded-xl bg-canvas px-3 py-2.5 text-[13px] font-semibold text-corpo"><svg class="h-4 w-4 text-roxo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Localização pelo GPS · arraste para ajustar</p>
+            <p class="nv-folha-btn mt-3 rounded-full bg-roxo py-3 text-center text-[15px] font-bold text-white">Continuar</p>
+          </div>
+          <button type="button" class="nv-replay press" aria-label="Ver a cena de novo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-reabrir"/></svg>Ver de novo</button>
+        </div>
+
+        <ol class="mt-16 grid gap-10 md:grid-cols-3 md:gap-8 lg:mt-20 lg:gap-12">
+          <li class="border-t-2 border-navy pt-5">
+            <div class="flex items-center justify-between"><span class="num text-sm font-extrabold text-corpo">01</span><svg class="h-7 w-7 text-alerta" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-duvida"/></svg></div>
+            <h3 class="nv-h3 mt-6 lg:text-[1.625rem]">Desconhecimento dos canais</h3>
+            <p class="mt-3 text-[17px] leading-relaxed">Você vê o buraco todo dia, mas não sabe onde reclamar nem quem é o responsável.</p>
+          </li>
+          <li class="border-t-2 border-navy pt-5">
+            <div class="flex items-center justify-between"><span class="num text-sm font-extrabold text-corpo">02</span><svg class="h-7 w-7 text-alerta" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-papel"/></svg></div>
+            <h3 class="nv-h3 mt-6 lg:text-[1.625rem]">Percepção de burocracia</h3>
+            <p class="mt-3 text-[17px] leading-relaxed">Sistemas difíceis, formulários longos e protocolos que cansam antes de ajudar.</p>
+          </li>
+          <li class="border-t-2 border-navy pt-5">
+            <div class="flex items-center justify-between"><span class="num text-sm font-extrabold text-corpo">03</span><svg class="h-7 w-7 text-alerta" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sem-resposta"/></svg></div>
+            <h3 class="nv-h3 mt-6 lg:text-[1.625rem]">Desconfiança quanto ao retorno</h3>
+            <p class="mt-3 text-[17px] leading-relaxed">Você registra e nunca sabe o que aconteceu. Sem resposta, a vontade de tentar de novo some.</p>
+          </li>
+        </ol>
+
+        <figure class="mt-16 lg:mt-20">
+          <div class="grid rounded-[2rem] bg-limao px-7 py-3 text-navy sm:grid-cols-3 sm:px-2 sm:py-12 lg:py-14">
+            <div class="nv-dado"><p class="num nv-dado-n"><span data-contador="79">79</span>%</p><p class="mt-3 text-[17px] font-bold leading-snug">percebem problemas urbanos no seu meio</p></div>
+            <div class="nv-dado"><p class="num nv-dado-n"><span data-contador="65">65</span>%</p><p class="mt-3 text-[17px] font-bold leading-snug">nunca fizeram denúncia ao poder público</p></div>
+            <div class="nv-dado"><p class="num nv-dado-n"><span data-contador="48">48</span>%</p><p class="mt-3 text-[17px] font-bold leading-snug">desacreditam da solução ou acham o processo burocrático</p></div>
+          </div>
+          <figcaption class="mt-4 text-sm text-corpo">Pesquisa da equipe com 48 respondentes, mar–abr/2026, majoritariamente de Sorocaba.</figcaption>
+        </figure>
+
+        <p class="mt-16 max-w-4xl text-2xl font-bold leading-snug tracking-tight text-navy lg:mt-20 lg:text-[2.125rem] lg:leading-[1.25]">
+          <span class="text-roxo">O UrbApp foi criado para enfrentar essas três barreiras:</span> um caminho claro para registrar, um processo curto e um retorno que dá para acompanhar.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. COMO FUNCIONA -->
+    <section id="como-funciona" aria-labelledby="como-titulo" class="bg-canvas py-20 lg:py-28">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="inline-flex rounded-full bg-roxo/10 px-3 py-1 text-[13px] font-bold text-roxo">Como funciona</p>
+          <h2 id="como-titulo" class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl">Do problema na calçada ao registro, em três passos.</h2>
+          <p class="mt-4 text-lg leading-relaxed">Sem formulário de protocolo. Você conta o que viu, mostra onde é e o app organiza o resto.</p>
+        </div>
+
+        <ol class="mt-14 grid gap-12 md:grid-cols-3 md:gap-6 lg:gap-10">
+          <!-- Passo 1 -->
+          <li data-cena>
+            <!-- substituir por captura real: escolha de categoria e localização -->
+            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de categoria e localização: lista de categorias e um mapa com o pin no local do problema.">
+              <div class="phone-screen" aria-hidden="true">
+                <div class="bg-white px-4 pb-3 pt-9">
+                  <div class="flex gap-1"><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-borda"></span><span class="h-1 flex-1 rounded-full bg-borda"></span></div>
+                  <p class="mt-3 text-[13px] font-extrabold">Qual é o problema?</p>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 px-3 pt-3">
+                  <span class="flex items-center gap-1.5 rounded-xl border-2 border-roxo bg-white px-2 py-2 text-[10px] font-bold text-roxo"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cone"/></svg>Buraco na via</span>
+                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lampada"/></svg>Iluminação</span>
+                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lixo"/></svg>Limpeza</span>
+                  <span class="flex items-center gap-1.5 rounded-xl border border-borda bg-white px-2 py-2 text-[10px] font-semibold"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arvore"/></svg>Áreas verdes</span>
+                </div>
+                <div class="mapa relative mx-3 mt-3 h-[38%] overflow-hidden rounded-2xl border border-borda">
+                  <span class="absolute left-0 right-0 top-[45%] h-3 bg-white"></span>
+                  <span class="absolute bottom-0 left-[38%] top-0 w-3 bg-white"></span>
+                  <svg class="m-pin absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-full text-roxo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-6 8-12a8 8 0 0 0-16 0c0 6 8 12 8 12Z"/><circle cx="12" cy="10" r="3" fill="#fff"/></svg>
+                  <span class="absolute bottom-2 left-2 right-2 flex items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-[9.5px] font-semibold"><svg class="h-3 w-3 text-roxo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-mira"/></svg>Localização pelo GPS · arraste para ajustar</span>
+                </div>
+                <div class="absolute bottom-4 left-3 right-3 rounded-full bg-roxo py-2.5 text-center text-[11px] font-bold text-white">Continuar</div>
+              </div>
+            </div>
+            <div class="mt-7 flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">1</span>
+              <div>
+                <h3 class="text-xl font-extrabold text-navy">Onde e o quê</h3>
+                <p class="mt-1.5 leading-relaxed">Escolha a categoria e confirme a localização pelo GPS. Se precisar, ajuste o ponto no mapa.</p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Passo 2 -->
+          <li data-cena>
+            <!-- substituir por captura real: fotos, descrição e anonimato -->
+            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de fotos e descrição: espaços para fotos, título sugerido e a escolha entre publicar com nome ou de forma anônima.">
+              <div class="phone-screen" aria-hidden="true">
+                <div class="bg-white px-4 pb-3 pt-9">
+                  <div class="flex gap-1"><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-borda"></span></div>
+                  <p class="mt-3 text-[13px] font-extrabold">Mostre o problema</p>
+                </div>
+                <div class="px-3 pt-3">
+                  <p class="text-[10px] font-bold text-corpo">Fotos (de 1 a 4)</p>
+                  <div class="mt-1.5 grid grid-cols-4 gap-1.5">
+                    <span class="m-foto flex aspect-square items-center justify-center rounded-lg bg-roxo/15 text-roxo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-camera"/></svg></span>
+                    <span class="m-foto flex aspect-square items-center justify-center rounded-lg bg-roxo/15 text-roxo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-camera"/></svg></span>
+                    <span class="flex aspect-square items-center justify-center rounded-lg border border-dashed border-corpo/50 text-corpo">+</span>
+                    <span class="flex aspect-square items-center justify-center rounded-lg border border-dashed border-corpo/50 text-corpo">+</span>
+                  </div>
+                  <p class="mt-3 text-[10px] font-bold text-corpo">Descrição</p>
+                  <div class="mt-1.5 rounded-xl border border-borda bg-white p-2 text-[10px] leading-snug">Buraco grande perto da faixa de pedestres, os carros desviam pela contramão.</div>
+                  <p class="mt-3 text-[10px] font-bold text-corpo">Título sugerido</p>
+                  <div class="mt-1.5 flex items-center justify-between rounded-xl border border-borda bg-white p-2 text-[10.5px] font-bold">Buraco perto da faixa <span class="font-semibold text-roxo">Editar</span></div>
+                  <p class="mt-3 text-[10px] font-bold text-corpo">Publicar como</p>
+                  <div class="mt-1.5 grid grid-cols-2 rounded-full border border-borda bg-white p-0.5 text-center text-[10px] font-bold">
+                    <span class="rounded-full py-1.5">Com meu nome</span>
+                    <span class="rounded-full bg-navy py-1.5 text-white">Anônimo</span>
+                  </div>
+                </div>
+                <div class="absolute bottom-4 left-3 right-3 rounded-full bg-roxo py-2.5 text-center text-[11px] font-bold text-white">Continuar</div>
+              </div>
+            </div>
+            <div class="mt-7 flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">2</span>
+              <div>
+                <h3 class="text-xl font-extrabold text-navy">Mostre o problema</h3>
+                <p class="mt-1.5 leading-relaxed">Adicione de 1 a 4 fotos, descreva o que viu, revise o título sugerido e escolha publicar com seu nome ou de forma anônima.</p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Passo 3 -->
+          <li data-cena>
+            <!-- substituir por captura real: ocorrências parecidas -->
+            <div class="phone mx-auto max-w-[250px]" role="img" aria-label="Ilustração da etapa de envio: o app mostra ocorrências parecidas por perto e oferece reforçar uma existente ou criar uma nova.">
+              <div class="phone-screen" aria-hidden="true">
+                <div class="bg-white px-4 pb-3 pt-9">
+                  <div class="flex gap-1"><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="h-1 flex-1 rounded-full bg-roxo"></span><span class="m-seg h-1 flex-1 rounded-full bg-roxo"></span></div>
+                  <p class="mt-3 text-[13px] font-extrabold">Já registraram algo parecido?</p>
+                  <p class="mt-0.5 text-[10px] text-corpo">Mesma categoria, até 1 km de você</p>
+                </div>
+                <div class="space-y-2 px-3 pt-3">
+                  <div class="m-card rounded-2xl border-2 border-roxo bg-white p-2.5">
+                    <p class="text-[11px] font-extrabold">Buraco na faixa da direita</p>
+                    <p class="mt-0.5 flex items-center gap-1 text-[9.5px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Na mesma rua</p>
+                    <span class="mt-2 block rounded-full bg-roxo py-1.5 text-center text-[10px] font-bold text-white">Reforçar com meu relato</span>
+                  </div>
+                  <div class="m-card rounded-2xl border border-borda bg-white p-2.5">
+                    <p class="text-[11px] font-extrabold">Asfalto afundado no cruzamento</p>
+                    <p class="mt-0.5 flex items-center gap-1 text-[9.5px] text-corpo"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>A duas quadras</p>
+                    <span class="mt-2 block rounded-full border border-roxo py-1.5 text-center text-[10px] font-bold text-roxo">Reforçar com meu relato</span>
+                  </div>
+                </div>
+                <div class="absolute bottom-4 left-3 right-3 rounded-full border-2 border-navy bg-white py-2 text-center text-[11px] font-bold">Não é nenhuma destas · criar nova</div>
+              </div>
+            </div>
+            <div class="mt-7 flex items-start gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo text-lg font-extrabold text-white" aria-hidden="true">3</span>
+              <div>
+                <h3 class="text-xl font-extrabold text-navy">Envie sem duplicar</h3>
+                <p class="mt-1.5 leading-relaxed">O app mostra ocorrências parecidas a até 1 km, na mesma categoria. Você decide se reforça uma existente com o seu relato ou cria uma nova.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <!-- Ocorrência × Relato -->
+        <div data-cena class="sobre-roxo mt-16 grid gap-10 overflow-hidden rounded-[28px] bg-roxo p-7 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:p-14">
+          <div>
+            <p class="inline-flex rounded-full bg-limao px-3 py-1 text-[13px] font-extrabold text-navy">Conceito-chave</p>
+            <h3 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Ocorrência × Relato</h3>
+            <p class="mt-4 text-lg leading-relaxed text-white/85">
+              A <strong class="font-extrabold text-white">ocorrência</strong> é o problema, único, num lugar só. Cada <strong class="font-extrabold text-white">relato</strong> é a contribuição de um morador sobre ele.
+            </p>
+            <p class="mt-3 text-lg leading-relaxed text-white/85">
+              Em vez de dez registros soltos sobre o mesmo buraco, vários relatos fortalecem a mesma ocorrência, e os apoios não se espalham.
+            </p>
+          </div>
+          <div aria-hidden="true" class="relative">
+            <div class="rounded-3xl bg-white p-5 text-navy">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-extrabold uppercase tracking-wider text-roxo">Ocorrência</span>
+                <span class="rounded-full bg-roxo/10 px-2.5 py-1 text-xs font-bold text-roxo">Em execução</span>
+              </div>
+              <p class="mt-2 text-xl font-extrabold">Buraco na faixa da direita</p>
+              <p class="mt-1 flex items-center gap-1.5 text-sm text-corpo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg>Um único ponto no mapa</p>
+            </div>
+            <div class="m-fio relative ml-6 pl-5 pt-3">
+              <div class="space-y-2.5">
+                <div class="m-relato flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-limao text-xs font-extrabold text-navy">AM</span>
+                  <span class="text-sm font-semibold"><strong class="font-extrabold">Relato</strong> · “Abriu depois da chuva.”</span>
+                </div>
+                <div class="m-relato flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-roxo"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-anonimo"/></svg></span>
+                  <span class="text-sm font-semibold"><strong class="font-extrabold">Relato anônimo</strong> · “Uma moto caiu aqui.”</span>
+                </div>
+                <div class="m-relato flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-limao text-xs font-extrabold text-navy">RS</span>
+                  <span class="text-sm font-semibold"><strong class="font-extrabold">Relato</strong> · “Mais fotos, de outro ângulo.”</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FUNCIONALIDADES -->
+    <section id="funcionalidades" aria-labelledby="func-titulo" class="bg-white py-20 lg:py-32">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <h2 id="func-titulo" class="nv-h2">Tudo o que acontece depois do registro, à vista.</h2>
+          </div>
+          <p class="nv-intro lg:pb-2">Registrar é só o começo. O resto do app existe para que o problema não seja esquecido.</p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-12">
+          <!-- Registrar: vira vídeo na Fase 2 -->
+          <article class="nv-card sm:col-span-2 lg:col-span-5 lg:row-span-2">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+            <h3 class="nv-h3 mt-5">Registrar</h3>
+            <p>O problema, a localização e a descrição, num fluxo curto.</p>
+            <div data-cena class="nv-painel nv-painel-foto">
+              <img src="assets/img/photo-f91081945-960.jpg" srcset="assets/img/photo-f91081945-500.jpg 500w, assets/img/photo-f91081945-960.jpg 960w" sizes="(max-width: 1023px) 100vw, 480px" width="960" height="1959" alt="Buraco largo no asfalto de uma rua estreita, com rachaduras em volta." loading="lazy" decoding="async" data-source="stand-in" data-subject="buraco no asfalto" />
+              <!-- vídeo (video-src/registrar): visor da câmera, foco e clique -->
+              <video class="nv-video nv-registrar-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" data-nv-video="1400"><source src="assets/video/registrar.mp4" type="video/mp4" /></video>
+              <div class="nv-tela" aria-hidden="true">
+                <p class="text-[13px] font-extrabold">Mostre o problema</p>
+                <p class="mt-2 text-[11px] font-semibold text-corpo">Fotos (de 1 a 4)</p>
+                <div class="mt-1.5 grid grid-cols-4 gap-1.5">
+                  <span class="nv-thumb nv-thumb-in" style="--t:900ms"><img src="assets/img/photo-f91081945-500.jpg" alt="" width="500" height="1020" loading="lazy" style="object-position:50% 40%" /></span>
+                  <span class="nv-thumb nv-thumb-in" style="--t:1300ms"><img src="assets/img/photo-f107728665-500.jpg" alt="" width="500" height="333" loading="lazy" /></span>
+                  <span class="nv-thumb nv-thumb-vazio">+</span>
+                  <span class="nv-thumb nv-thumb-vazio">+</span>
+                </div>
+                <div class="nv-titulo-sug mt-3 flex items-center justify-between rounded-lg border border-borda px-2.5 py-2 text-[11px]"><span><span class="block text-[10px] text-corpo">Título sugerido</span><span class="font-bold">Buraco perto da faixa</span></span><span class="font-bold text-roxo">Editar</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Acompanhar: o ciclo da ocorrência (momento 2) -->
+          <article class="nv-card sm:col-span-2 lg:col-span-7">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-historico"/></svg>
+            <h3 class="nv-h3 mt-5">Acompanhar</h3>
+            <p>Histórico de movimentações e o retorno público de cada ocorrência.</p>
+            <div data-cena class="nv-painel p-5 sm:p-7" role="img" aria-label="Status de uma ocorrência: Recebida, Em execução, Concluída pelo órgão e, por fim, Confirmada pelos vizinhos ou Reaberta.">
+              <div aria-hidden="true">
+                <span class="text-[12px] font-extrabold uppercase tracking-wider text-roxo">Ocorrência</span>
+                <p class="mt-1 text-lg font-extrabold text-navy">Buraco na faixa da direita</p>
+                <ol class="mt-6 grid gap-5 sm:grid-cols-4 sm:gap-3">
+                  <li class="ciclo-passo flex items-center gap-3 sm:flex-col sm:items-start">
+                    <span class="ciclo-no"><span class="ciclo-luz"></span></span>
+                    <span class="ciclo-rotulo rounded-full border border-borda bg-white px-3 py-1 text-sm font-bold text-navy">Recebida</span>
+                  </li>
+                  <li class="ciclo-passo flex items-center gap-3 sm:flex-col sm:items-start">
+                    <span class="ciclo-no"><span class="ciclo-luz"></span></span>
+                    <span class="ciclo-rotulo rounded-full bg-roxo/10 px-3 py-1 text-sm font-bold text-roxo">Em execução</span>
+                  </li>
+                  <li class="ciclo-passo flex items-center gap-3 sm:flex-col sm:items-start">
+                    <span class="ciclo-no"><span class="ciclo-luz"></span></span>
+                    <span class="ciclo-rotulo rounded-full bg-navy px-3 py-1 text-sm font-bold text-white">Concluída pelo órgão</span>
+                  </li>
+                  <li class="ciclo-passo flex items-start gap-3 sm:flex-col">
+                    <span class="ciclo-no"><span class="ciclo-luz"></span></span>
+                    <span class="ciclo-rotulo flex flex-wrap gap-2">
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-limao px-3 py-1 text-sm font-extrabold text-navy"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Confirmada pelos vizinhos</span>
+                      <span class="inline-flex items-center gap-1.5 rounded-full border border-borda bg-white px-3 py-1 text-sm font-bold text-navy"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reabrir"/></svg>Reaberta</span>
+                    </span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </article>
+
+          <!-- Validar: o diferencial -->
+          <article class="nv-card nv-validar sm:col-span-2 lg:col-span-7">
+            <div class="flex items-start justify-between gap-4">
+              <svg class="nv-ico !text-navy" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+              <span class="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">Diferencial</span>
+            </div>
+            <h3 class="mt-5 text-3xl font-extrabold tracking-tight lg:text-4xl">Validar</h3>
+            <p class="max-w-md">A comunidade confirma se o problema foi mesmo resolvido. O órgão informar “concluído” não basta.</p>
+            <div data-cena class="mt-6 flex flex-wrap items-center gap-3 rounded-[1.25rem] bg-white/60 p-3 sm:p-4" aria-hidden="true">
+              <span class="flex -space-x-1.5"><span class="nv-av bg-roxo text-white">AM</span><span class="nv-av bg-navy text-limao">RS</span><span class="nv-av bg-white text-navy">+</span></span>
+              <span class="nv-validar-b inline-flex items-center gap-1.5 rounded-full bg-navy px-3.5 py-2 text-sm font-extrabold text-white" style="--t:500ms"><svg class="h-4 w-4 text-limao" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Confirmada pelos vizinhos</span>
+              <span class="nv-validar-b inline-flex items-center gap-1.5 rounded-full border border-navy/20 bg-white px-3.5 py-2 text-sm font-bold text-navy" style="--t:900ms"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reabrir"/></svg>Reaberta</span>
+            </div>
+          </article>
+
+          <article class="nv-card lg:col-span-3">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-megafone"/></svg>
+            <h3 class="nv-h3 mt-5">Contribuir</h3>
+            <p>Apoie publicações para dar repercussão ao que importa no seu bairro.</p>
+            <div data-cena class="nv-painel nv-painel-mini mt-auto" aria-hidden="true">
+              <span class="relative inline-flex items-center gap-2 rounded-full bg-roxo px-4 py-2.5 text-sm font-extrabold text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-megafone"/></svg>Apoiar<span class="nv-mais absolute -right-2 -top-3 rounded-full bg-limao px-2 py-0.5 text-xs font-extrabold text-navy">+1</span></span>
+            </div>
+          </article>
+
+          <article class="nv-card lg:col-span-3">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-conversa"/></svg>
+            <h3 class="nv-h3 mt-5">Interação social</h3>
+            <p>Apoios, comentários e acompanhamento, junto com quem mora perto.</p>
+            <div data-cena class="nv-painel nv-painel-mini mt-auto" aria-hidden="true">
+              <div class="grid w-full gap-2">
+                <p class="nv-bolha justify-self-start" style="--t:500ms">“Abriu depois da chuva.”</p>
+                <p class="nv-bolha justify-self-end" style="--t:1100ms">“Mais fotos, de outro ângulo.”</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="nv-card lg:col-span-3">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trofeu"/></svg>
+            <h3 class="nv-h3 mt-5">Gamificação</h3>
+            <p>Pontos, níveis, insígnias e rankings de cidadãos e de cidades.</p>
+            <div data-cena class="nv-painel nv-painel-mini mt-auto" aria-hidden="true">
+              <div class="w-full">
+                <div class="flex gap-2">
+                  <span class="nv-quad"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trofeu"/></svg></span>
+                  <span class="nv-quad !bg-limao !text-navy"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg></span>
+                  <span class="nv-quad !bg-navy"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg></span>
+                </div>
+                <div class="nv-barra mt-4"><span></span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="nv-card lg:col-span-3">
+            <svg class="nv-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sino"/></svg>
+            <h3 class="nv-h3 mt-5">Alertas</h3>
+            <p>Avisos sobre as ocorrências que você acompanha, quando algo muda.</p>
+            <div data-cena class="nv-painel nv-painel-mini mt-auto" aria-hidden="true">
+              <div class="nv-alerta flex w-full items-start gap-2.5 rounded-2xl border border-borda bg-white p-3">
+                <span class="nv-quad !h-8 !w-8 !rounded-lg"><svg class="!h-4 !w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sino"/></svg></span>
+                <span class="min-w-0 text-[12px] leading-snug"><span class="block font-extrabold text-navy">Buraco na faixa da direita</span><span class="mt-1 inline-block rounded-full bg-roxo/10 px-2 py-0.5 text-[11px] font-bold text-roxo">Em execução</span></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PARA INSTITUIÇÕES -->
+    <section id="instituicoes" aria-labelledby="inst-titulo" class="bg-canvas py-20 lg:py-32">
+      <div class="mx-auto grid max-w-site gap-14 px-5 lg:grid-cols-[1.22fr_0.78fr] lg:items-center lg:gap-20 lg:px-8">
+        <div class="min-w-0">
+          <h2 id="inst-titulo" class="nv-h2">Cada lado com o seu papel.</h2>
+          <p class="nv-intro mt-5 max-w-xl">Além dos moradores, o UrbApp tem perfis para quem recebe, encaminha e cobra as demandas.</p>
+
+          <div data-cena class="nv-hub mt-10 lg:mt-12">
+            <svg class="nv-hub-fios" aria-hidden="true"><path d=""/><g></g></svg>
+            <div class="nv-hub-centro" aria-hidden="true">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-limao">Ocorrência</span>
+              <p class="mt-1 text-lg font-extrabold leading-tight">Buraco na faixa da direita</p>
+              <span class="mt-3 inline-block rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold">Em execução</span>
+            </div>
+            <ul class="nv-hub-papeis">
+              <li style="--t:800ms"><span class="nv-quad"><svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-orgao"/></svg></span><div class="min-w-0"><h3 class="font-extrabold text-navy">Órgão público</h3><p class="mt-0.5 text-[15px] leading-relaxed">Recebe as demandas e informa recebimento, andamento e conclusão.</p></div></li>
+              <li style="--t:1200ms"><span class="nv-quad"><svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-predio"/></svg></span><div class="min-w-0"><h3 class="font-extrabold text-navy">Gestão municipal</h3><p class="mt-0.5 text-[15px] leading-relaxed">Prioriza e encaminha demandas, acompanha os órgãos e controla as previsões.</p></div></li>
+              <li style="--t:1600ms"><span class="nv-quad"><svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-prancheta"/></svg></span><div class="min-w-0"><h3 class="font-extrabold text-navy">Vereador</h3><p class="mt-0.5 text-[15px] leading-relaxed">Acompanha ocorrências e registra cobranças, ofícios e visitas, separados do status oficial.</p></div></li>
+              <li style="--t:2000ms"><span class="nv-quad"><svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-escudo"/></svg></span><div class="min-w-0"><h3 class="font-extrabold text-navy">Administrador</h3><p class="mt-0.5 text-[15px] leading-relaxed">Verifica perfis institucionais, modera conteúdo e configura as regras.</p></div></li>
+            </ul>
+          </div>
+
+          <p class="mt-6 inline-flex items-center gap-2.5 rounded-full bg-limao px-4 py-2.5 text-sm font-bold text-navy">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-escudo"/></svg>
+            Perfis institucionais passam por verificação.
+          </p>
+        </div>
+
+        <figure class="mx-auto w-full max-w-[300px]">
+          <div class="phone phone-captura">
+            <div class="phone-screen">
+              <img src="assets/captura-gestao-municipal.png" width="498" height="830" loading="lazy"
+                   alt="Captura do UrbApp: painel “Sua atuação” do perfil de gestão municipal, com demandas ativas, priorizadas, conclusões informadas e uma fila de demandas que precisam de atenção." />
+            </div>
+          </div>
+          <figcaption class="mt-4 text-center text-sm leading-relaxed">Captura real do app: painel da gestão municipal em uma <strong class="font-bold text-navy">conta de demonstração</strong>, sem vínculo com nenhuma prefeitura.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 7. TRANSPARÊNCIA -->
+    <section id="transparencia" aria-labelledby="transp-titulo" class="bg-limao py-20 text-navy lg:py-28">
+      <div class="mx-auto grid max-w-site gap-14 px-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16 lg:px-8">
+        <div class="order-2 mx-auto w-full max-w-[280px] lg:order-1">
+          <!-- substituir por captura real: Panorama da cidade -->
+          <div class="phone" role="img" aria-label="Ilustração da tela Panorama da cidade, com um gráfico de registros por mês e a lista de indicadores.">
+            <div class="phone-screen" aria-hidden="true">
+              <div class="bg-white px-4 pb-3 pt-9">
+                <p class="text-[13px] font-extrabold">Panorama da cidade</p>
+                <div class="mt-2 flex gap-1.5">
+                  <span class="rounded-full bg-roxo px-2.5 py-1 text-[9.5px] font-bold text-white">Visão geral</span>
+                  <span class="rounded-full border border-borda px-2.5 py-1 text-[9.5px] font-semibold">Bairros</span>
+                  <span class="rounded-full border border-borda px-2.5 py-1 text-[9.5px] font-semibold">Rankings</span>
+                </div>
+              </div>
+              <div class="px-3 pt-3">
+                <div class="rounded-2xl border border-borda bg-white p-3">
+                  <p class="text-[10.5px] font-extrabold">Por mês</p>
+                  <div class="mt-2 flex h-16 items-end gap-1.5">
+                    <span class="w-full rounded-t bg-roxo/30" style="height:40%"></span>
+                    <span class="w-full rounded-t bg-roxo/30" style="height:55%"></span>
+                    <span class="w-full rounded-t bg-roxo/30" style="height:48%"></span>
+                    <span class="w-full rounded-t bg-roxo/30" style="height:70%"></span>
+                    <span class="w-full rounded-t bg-roxo/30" style="height:62%"></span>
+                    <span class="w-full rounded-t bg-roxo" style="height:85%"></span>
+                  </div>
+                </div>
+                <ul class="mt-2.5 divide-y divide-borda rounded-2xl border border-borda bg-white text-[10.5px] font-bold">
+                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Ocorrências resolvidas<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
+                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-relogio"/></svg>Tempo mediano até a resolução<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
+                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reabrir"/></svg>Reabertas<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
+                  <li class="flex items-center gap-2 px-3 py-2.5"><svg class="h-3.5 w-3.5 text-roxo" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mapa"/></svg>Bairros com mais registros<svg class="ml-auto h-3 w-3 text-corpo" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-dir"/></svg></li>
+                </ul>
+                <div class="mt-2.5 rounded-2xl border border-borda bg-white p-3">
+                  <p class="text-[10.5px] font-extrabold">Por categoria</p>
+                  <div class="mt-2 space-y-1.5">
+                    <span class="block h-2 rounded-full bg-roxo" style="width:90%"></span>
+                    <span class="block h-2 rounded-full bg-roxo/50" style="width:64%"></span>
+                    <span class="block h-2 rounded-full bg-roxo/30" style="width:41%"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-1 lg:order-2">
+          <div>
+            <p class="inline-flex rounded-full bg-navy px-3 py-1 text-[13px] font-bold text-white">Transparência</p>
+            <h2 id="transp-titulo" class="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Indicadores calculados pelos próprios registros.</h2>
+            <p class="mt-4 text-lg font-semibold leading-relaxed">O “Panorama da cidade” reúne o que acontece com as ocorrências, calculado pelo próprio app a partir do que foi registrado e confirmado.</p>
+          </div>
+          <ul class="mt-7 flex flex-wrap gap-2" aria-label="Indicadores do Panorama da cidade">
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Ocorrências resolvidas</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Tempo mediano até a resolução</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Reabertas</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Por categoria</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Por mês</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Bairros com mais registros</li>
+            <li class="rounded-full bg-white px-3.5 py-2 text-sm font-bold">Rankings</li>
+          </ul>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-3xl bg-navy p-6 text-white">
+              <svg class="h-7 w-7 text-limao" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-pessoas"/></svg>
+              <p class="mt-4 text-lg font-extrabold leading-snug">Quem confirma a resolução são os vizinhos.</p>
+              <p class="mt-2 text-white/80">Não basta o órgão marcar como concluído: quem vive o problema diz se ele acabou.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-6">
+              <svg class="h-7 w-7 text-roxo" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-prancheta"/></svg>
+              <p class="mt-4 text-lg font-extrabold leading-snug">Fatos, sem nota.</p>
+              <p class="mt-2 text-corpo">Perfis de órgãos e vereadores mostram demandas e ações registradas, sem nota ou classificação.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SEGURANÇA E PRIVACIDADE -->
+    <section id="seguranca" aria-labelledby="seg-titulo" class="nv-dark sobre-roxo bg-navy py-20 text-white/80 lg:py-32">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <h2 id="seg-titulo" class="nv-h2">Participar não deveria expor você.</h2>
+          </div>
+          <p class="nv-intro lg:pb-2">O projeto foi orientado pelos princípios da LGPD, a Lei Geral de Proteção de Dados.</p>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-3 lg:mt-16">
+          <article class="nv-card-escuro">
+            <div data-cena class="nv-painel-escuro" aria-hidden="true">
+              <div class="grid w-full max-w-[16rem] gap-1.5">
+                <span class="nv-perfil" style="--t:120ms">Morador<svg class="h-4 w-4 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cadeado"/></svg></span>
+                <span class="nv-perfil" style="--t:240ms">Órgão público<svg class="h-4 w-4 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cadeado"/></svg></span>
+                <span class="nv-perfil nv-perfil-on" style="--t:360ms">Gestão municipal<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg></span>
+                <span class="nv-perfil" style="--t:480ms">Vereador<svg class="h-4 w-4 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cadeado"/></svg></span>
+                <span class="nv-perfil" style="--t:600ms">Administrador<svg class="h-4 w-4 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cadeado"/></svg></span>
+              </div>
+            </div>
+            <h3 class="nv-h3">Acesso por perfil</h3>
+            <p>Cada perfil só vê e faz o que lhe cabe. Políticas de segurança no banco valem para todas as tabelas.</p>
+          </article>
+          <article class="nv-card-escuro">
+            <div data-cena class="nv-painel-escuro" aria-hidden="true">
+              <img src="assets/img/photo-f146041629-960.jpg" srcset="assets/img/photo-f146041629-500.jpg 500w, assets/img/photo-f146041629-960.jpg 960w" sizes="(max-width: 767px) 100vw, 400px" width="960" height="640" alt="" loading="lazy" decoding="async" data-source="stand-in" data-subject="poste de rua à noite" />
+              <div class="nv-relato">
+                <div class="nv-autor">
+                  <span class="nv-autor-de"><span class="nv-av !h-8 !w-8 !border-0 bg-roxo text-white">AM</span><span class="text-[13px] font-extrabold">Relato</span></span>
+                  <span class="nv-autor-para"><span class="grid h-8 w-8 place-items-center rounded-full bg-navy text-limao"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-anonimo"/></svg></span><span class="text-[13px] font-extrabold">Relato anônimo</span></span>
+                </div>
+                <p class="mt-2 text-[15px] font-bold">“Uma moto caiu aqui.”</p>
+              </div>
+            </div>
+            <h3 class="nv-h3">Relatos anônimos</h3>
+            <p>Se você escolher o anonimato, a autoria do relato fica oculta para os demais usuários.</p>
+          </article>
+          <article class="nv-card-escuro">
+            <div data-cena class="nv-painel-escuro" aria-hidden="true">
+              <ol class="nv-log w-full max-w-[17rem]">
+                <li style="--t:150ms"><time>09:14</time><span>Recebida → Em execução</span></li>
+                <li style="--t:450ms"><time>16:40</time><span>Em execução → Concluída pelo órgão</span></li>
+                <li style="--t:750ms"><time>08:02</time><span>Concluída pelo órgão → Confirmada pelos vizinhos</span></li>
+              </ol>
+            </div>
+            <h3 class="nv-h3">Regras protegidas</h3>
+            <p>Mudanças de status e de pontuação são controladas no banco de dados, com histórico de cada alteração.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. POR DENTRO DO PROJETO -->
+    <section id="tecnologia" aria-labelledby="tec-titulo" class="bg-canvas py-20 lg:py-28">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="inline-flex rounded-full bg-roxo/10 px-3 py-1 text-[13px] font-bold text-roxo">Por dentro do projeto</p>
+          <h2 id="tec-titulo" class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl">Arquitetura, regras no banco e verificação.</h2>
+          <p class="mt-4 text-lg leading-relaxed">Para quem quer olhar o motor: como o protótipo foi construído e como foi testado.</p>
+        </div>
+
+        <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Tecnologias usadas">
+          <li class="rounded-2xl border border-borda bg-white p-5">
+            <p class="text-lg font-extrabold text-navy">Flutter</p>
+            <p class="mt-1 text-sm leading-relaxed">Aplicativo Android e web, com mapas, fotos e geolocalização.</p>
+          </li>
+          <li class="rounded-2xl border border-borda bg-white p-5">
+            <p class="text-lg font-extrabold text-navy">Supabase</p>
+            <p class="mt-1 text-sm leading-relaxed">Autenticação, armazenamento de fotos e tempo real.</p>
+          </li>
+          <li class="rounded-2xl border border-borda bg-white p-5">
+            <p class="text-lg font-extrabold text-navy">PostgreSQL</p>
+            <p class="mt-1 text-sm leading-relaxed">Regras de negócio, gatilhos e RLS (segurança por linha).</p>
+          </li>
+          <li class="rounded-2xl border border-borda bg-white p-5">
+            <p class="text-lg font-extrabold text-navy">GitHub</p>
+            <p class="mt-1 text-sm leading-relaxed">Versionamento, branches e integração por pull requests.</p>
+          </li>
+          <li class="rounded-2xl border border-borda bg-white p-5">
+            <p class="text-lg font-extrabold text-navy">Docker</p>
+            <p class="mt-1 text-sm leading-relaxed">Backend local, migrações e execução dos testes.</p>
+          </li>
+        </ul>
+
+        <figure class="mt-6">
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-3xl bg-roxo p-7 text-white">
+              <p class="text-6xl font-extrabold tracking-tight text-limao"><span class="num" data-contador="95">95</span></p>
+              <p class="mt-2 text-lg font-bold">testes do aplicativo</p>
+              <p class="mt-1 text-sm text-white/75">flutter_test</p>
+            </div>
+            <div class="rounded-3xl bg-roxo p-7 text-white">
+              <p class="text-6xl font-extrabold tracking-tight text-limao"><span class="num" data-contador="338">338</span></p>
+              <p class="mt-2 text-lg font-bold">asserções no banco</p>
+              <p class="mt-1 text-sm text-white/75">pgTAP</p>
+            </div>
+            <div class="rounded-3xl bg-roxo p-7 text-white">
+              <p class="text-6xl font-extrabold tracking-tight text-limao"><span class="num" data-contador="42">42</span></p>
+              <p class="mt-2 text-lg font-bold">casos de teste manuais</p>
+              <p class="mt-1 text-sm text-white/75">Web e emulador Android</p>
+            </div>
+            <div class="rounded-3xl bg-limao p-7 text-navy">
+              <p class="text-6xl font-extrabold tracking-tight"><span class="num" data-contador="42.1" data-casas="1">42,1</span><span class="ml-1 text-3xl">ms</span></p>
+              <p class="mt-2 text-lg font-bold">mediana da consulta da primeira página do feed</p>
+            </div>
+          </div>
+          <figcaption class="mt-4 text-sm leading-relaxed">Medição do feed: base de ensaio com 10.038 ocorrências, ambiente local, sem latência de rede; critério do requisito: até 500 ms.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 10. SOBRE O PROJETO -->
+    <section id="sobre" aria-labelledby="sobre-titulo" class="bg-white py-20 lg:py-32">
+      <div class="mx-auto max-w-site px-5 lg:px-8">
+        <div class="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20">
+          <div>
+            <h2 id="sobre-titulo" class="nv-h2">Feito como Trabalho de Curso, pensado como produto.</h2>
+            <p class="nv-intro mt-5 max-w-2xl">
+              O UrbApp é o Trabalho de Curso de Ciência da Computação da Universidade Paulista (UNIP). É um protótipo funcional, verificado tecnicamente em ambiente local com contas de demonstração, e ainda não foi implantado em uma cidade.
+            </p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href="https://drive.google.com/file/d/1N_BBvcSLvWXD6FdgKLgnuEg7yvcxT_05/view" target="_blank" rel="noopener"
+                 class="press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-roxo px-6 py-3.5 font-bold text-white transition hover:bg-navy">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-livro"/></svg>
+                Ler o TCC
+              </a>
+              <a href="https://github.com/UrbApp-tcc/urbapp-repository" target="_blank" rel="noopener"
+                 class="press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border-2 border-navy px-6 py-3 font-bold text-navy transition hover:bg-navy hover:text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-github"/></svg>
+                Código no GitHub
+              </a>
+            </div>
+          </div>
+          <div class="nv-doc" aria-hidden="true">
+            <div class="nv-doc-folha">
+              <img src="assets/logo-colorido.svg" alt="" width="48" height="48" class="h-12 w-12" />
+              <p class="mt-auto text-[11px] font-extrabold uppercase tracking-widest text-roxo">Trabalho de Curso</p>
+              <p class="mt-2 text-4xl font-extrabold tracking-tight text-navy">UrbApp</p>
+              <span class="mt-5 block h-1 w-10 rounded bg-limao"></span>
+              <p class="mt-5 text-sm font-semibold leading-snug text-corpo">Ciência da Computação<br />Universidade Paulista (UNIP)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-16 border-t border-navy/15 pt-10 lg:mt-24">
+          <h3 class="nv-eyebrow">Equipe</h3>
+          <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <li class="flex items-center gap-4"><span class="nv-mono" aria-hidden="true">GA</span><span class="text-lg font-extrabold leading-snug text-navy">Gabriel dos Santos Alves</span></li>
+            <li class="flex items-center gap-4"><span class="nv-mono" aria-hidden="true">JM</span><span class="text-lg font-extrabold leading-snug text-navy">Jhordan Gabriel Bandeira de Melo</span></li>
+            <li class="flex items-center gap-4"><span class="nv-mono" aria-hidden="true">NN</span><span class="text-lg font-extrabold leading-snug text-navy">Nicholas Pereira de Brites Nascimento</span></li>
+            <li class="flex items-center gap-4"><span class="nv-mono" aria-hidden="true">VB</span><span class="text-lg font-extrabold leading-snug text-navy">Vinicius Lopes de Barros</span></li>
+          </ul>
+        </div>
+
+        <div class="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h3 class="nv-eyebrow">Orientação e banca</h3>
+            <ul class="mt-6 grid gap-x-8 gap-y-3 font-bold text-navy sm:grid-cols-2">
+              <li>Prof. Dr. Aparecido Leite</li>
+              <li>Prof. César Xavier</li>
+              <li>Prof. Reverdan Sparinger</li>
+              <li>Prof. Dr. Richardson Luz</li>
+            </ul>
+            <p class="mt-4 text-sm font-bold text-alerta">[CONFIRMAR: qual dos nomes é o orientador, para destacá-lo]</p>
+          </div>
+          <div>
+            <h3 class="nv-eyebrow">Próximos passos</h3>
+            <ol class="nv-trilha mt-6">
+              <li><span class="nv-passo num" aria-hidden="true">1</span><span class="pt-1.5 font-bold text-navy">Avaliar a usabilidade com usuários externos.</span></li>
+              <li><span class="nv-passo num" aria-hidden="true">2</span><span class="pt-1.5 font-bold text-navy">Validar os fluxos com representantes municipais.</span></li>
+              <li><span class="nv-passo num" aria-hidden="true">3</span><span class="pt-1.5 font-bold text-navy">Testar o app em um projeto-piloto em uma cidade.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section id="faq" aria-labelledby="faq-titulo" class="bg-canvas py-20 lg:py-28">
+      <div class="mx-auto max-w-3xl px-5 lg:px-8">
+        <div class="text-center">
+          <p class="inline-flex rounded-full bg-roxo/10 px-3 py-1 text-[13px] font-bold text-roxo">Perguntas frequentes</p>
+          <h2 id="faq-titulo" class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl">Dúvidas comuns</h2>
+        </div>
+        <div class="mt-10 space-y-3">
+          <details class="group rounded-2xl border border-borda bg-white">
+            <summary class="flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-lg font-extrabold text-navy">
+              É gratuito?
+              <svg class="chevron h-5 w-5 shrink-0 text-roxo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="px-6 pb-6 leading-relaxed">Sim. O UrbApp é um projeto acadêmico e o download do APK é gratuito.</div>
+          </details>
+          <details class="group rounded-2xl border border-borda bg-white">
+            <summary class="flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-lg font-extrabold text-navy">
+              Funciona no iPhone?
+              <svg class="chevron h-5 w-5 shrink-0 text-roxo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="px-6 pb-6 leading-relaxed">Hoje o UrbApp é distribuído de duas formas: como arquivo APK para Android e em uma versão web, que roda no navegador. <span class="font-bold text-alerta">[CONFIRMAR: link da versão web]</span></div>
+          </details>
+          <details class="group rounded-2xl border border-borda bg-white">
+            <summary class="flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-lg font-extrabold text-navy">
+              Posso registrar anonimamente?
+              <svg class="chevron h-5 w-5 shrink-0 text-roxo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="px-6 pb-6 leading-relaxed">Sim. Ao publicar, você escolhe entre usar seu nome ou registrar de forma anônima. No modo anônimo, a autoria fica oculta para os demais usuários. O vínculo interno é preservado apenas para segurança e moderação.</div>
+          </details>
+          <details class="group rounded-2xl border border-borda bg-white">
+            <summary class="flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-lg font-extrabold text-navy">
+              Minha prefeitura já usa?
+              <svg class="chevron h-5 w-5 shrink-0 text-roxo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="px-6 pb-6 leading-relaxed">Ainda não. O UrbApp não está implantado em nenhuma cidade, e as instituições que aparecem nas telas são contas de demonstração. O projeto busca um piloto para testar o app em uso real.</div>
+          </details>
+          <details class="group rounded-2xl border border-borda bg-white">
+            <summary class="flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-lg font-extrabold text-navy">
+              Como uma ocorrência é dada como resolvida?
+              <svg class="chevron h-5 w-5 shrink-0 text-roxo" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="px-6 pb-6 leading-relaxed">O órgão responsável informa quando concluiu o serviço, mas isso não basta. Quem confirma são os moradores: a comunidade valida se o problema foi mesmo resolvido. Se não foi, a ocorrência pode ser reaberta, e isso aparece nos indicadores de transparência.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CTA FINAL -->
+    <section id="baixar" aria-labelledby="cta-titulo" class="sobre-roxo bg-roxo py-20 text-white lg:py-24">
+      <div class="mx-auto grid max-w-site items-center gap-12 px-5 lg:grid-cols-[1fr_auto] lg:px-8">
+        <div>
+          <h2 id="cta-titulo" class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Sua rua tem algo a dizer.</h2>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/85">Baixe o UrbApp e registre o primeiro problema que você encontrar no caminho de casa.</p>
+          <a href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener"
+             class="press mt-8 inline-flex items-center justify-center gap-2.5 rounded-full bg-limao px-8 py-4 text-lg font-extrabold text-navy transition hover:brightness-95">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+            Baixar APK
+          </a>
+          <p class="mt-4 text-sm text-white/75">Android · arquivo APK. Talvez seja preciso permitir a instalação de apps de fontes externas.</p>
+        </div>
+        <figure class="mx-auto w-fit rounded-3xl bg-white p-5 text-center text-navy lg:mx-0">
+          <div id="qr" class="flex h-[168px] w-[168px] items-center justify-center text-sm font-bold">
+            <a class="underline" href="https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view" target="_blank" rel="noopener">Link do APK</a>
+          </div>
+          <figcaption class="mt-3 text-sm font-bold">Aponte a câmera para baixar</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13. FOOTER -->
+  <footer class="border-t border-borda bg-white py-10">
+    <div class="mx-auto flex max-w-site flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-colorido.svg" alt="" width="40" height="40" class="h-10 w-10" loading="lazy" />
+        <p class="text-sm font-semibold text-navy"><span class="font-extrabold">UrbApp</span> · Trabalho de Curso · Ciência da Computação · UNIP · 2026</p>
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-navy">
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="https://drive.google.com/file/d/1N_BBvcSLvWXD6FdgKLgnuEg7yvcxT_05/view" target="_blank" rel="noopener"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-livro"/></svg>Ler o TCC</a></li>
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="https://github.com/UrbApp-tcc/urbapp-repository" target="_blank" rel="noopener"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="#inicio">Voltar ao topo</a></li>
+        <li><a class="-my-3 inline-flex items-center gap-1.5 py-3 hover:text-roxo" href="credits.html">Fotos via Wikimedia Commons</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- QR code do link do APK, desenhado como SVG -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var alvo = document.getElementById('qr');
+      if (!alvo || typeof qrcode !== 'function') return;
+      var qr = qrcode(0, 'M');
+      qr.addData('https://drive.google.com/file/d/12oEqu4-0xsHSIRAfOm7SBoPX_fkShUD5/view');
+      qr.make();
+      var n = qr.getModuleCount(), m = 4, d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+      var t = n + m * 2;
+      alvo.innerHTML = '<svg viewBox="0 0 ' + t + ' ' + t + '" width="168" height="168" role="img" aria-label="QR code com o link para baixar o APK do UrbApp" shape-rendering="crispEdges"><rect width="' + t + '" height="' + t + '" fill="#FFFFFF"/><path fill="#000000" d="' + d + '"/></svg>';
+    });
+  </script>
+  <script>
+    (function () {
+      var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var temIO = 'IntersectionObserver' in window;
+      var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+      // Menu mobile: desce 8px e aparece (200ms); some mais rápido (150ms)
+      var botao = document.getElementById('menu-botao');
+      var menu = document.getElementById('menu-mobile');
+      var icone = document.getElementById('menu-icone');
+      var animMenu = null;
+      function animar(de, para, dur, fim) {
+        if (animMenu) animMenu.cancel();
+        if (reduzir || !menu.animate) { if (fim) fim(); return; }
+        animMenu = menu.animate([de, para], { duration: dur, easing: EASE_OUT });
+        animMenu.onfinish = function () { animMenu = null; if (fim) fim(); };
+      }
+      var fechado = { opacity: 0, transform: 'translateY(-8px)' }, aberto = { opacity: 1, transform: 'none' };
+      function fecharMenu() {
+        botao.setAttribute('aria-expanded', 'false');
+        botao.setAttribute('aria-label', 'Abrir menu');
+        icone.setAttribute('href', '#i-menu');
+        animar(aberto, fechado, 150, function () {
+          if (botao.getAttribute('aria-expanded') === 'false') menu.classList.add('hidden');
+        });
+      }
+      botao.addEventListener('click', function () {
+        if (botao.getAttribute('aria-expanded') === 'true') { fecharMenu(); return; }
+        menu.classList.remove('hidden');
+        botao.setAttribute('aria-expanded', 'true');
+        botao.setAttribute('aria-label', 'Fechar menu');
+        icone.setAttribute('href', '#i-fechar');
+        animar(fechado, aberto, 200);
+      });
+      menu.addEventListener('click', function (e) { if (e.target.closest('a')) fecharMenu(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && botao.getAttribute('aria-expanded') === 'true') { fecharMenu(); botao.focus(); }
+      });
+
+      var cenas = document.querySelectorAll('[data-cena]');
+      var heroCelular = document.querySelector('.h-phone');
+      if (!temIO) {
+        if (heroCelular) heroCelular.classList.add('is-in');
+        [].forEach.call(cenas, function (el) { el.classList.add('is-in'); });
+        return;
+      }
+
+      // Uma vez só: hero (celular) e cenas tocam quando aparecem
+      function umaVez(lista, limiar, acao) {
+        var obs = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            acao(en.target);
+            obs.unobserve(en.target);
+          });
+        }, { threshold: limiar });
+        [].forEach.call(lista, function (el) { obs.observe(el); });
+      }
+      function entrar(el) { el.classList.add('is-in'); }
+      if (heroCelular) umaVez([heroCelular], 0.35, entrar);
+      umaVez(cenas, 0.4, entrar);
+
+      // Indicador da seção ativa no menu do desktop
+      var nav = document.querySelector('#topo nav ul');
+      var ind = nav && nav.querySelector('.nav-ind');
+      if (ind) {
+        var links = [].slice.call(nav.querySelectorAll('a[href^="#"]'));
+        var ativo = null;
+        function marcar(link) {
+          if (link === ativo) return;
+          if (ativo) ativo.removeAttribute('aria-current');
+          ativo = link;
+          if (!link) { ind.style.opacity = '0'; return; }
+          link.setAttribute('aria-current', 'true');
+          ind.style.transform = 'translateX(' + link.offsetLeft + 'px) scaleX(' + link.offsetWidth + ')';
+          ind.style.opacity = '1';
+          if (!ind.classList.contains('is-ready')) requestAnimationFrame(function () { ind.classList.add('is-ready'); });
+        }
+        var visiveis = {};
+        var obsSecao = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (en) { visiveis[en.target.id] = en.isIntersecting; });
+          var achado = null;
+          links.forEach(function (a) { if (!achado && visiveis[a.getAttribute('href').slice(1)]) achado = a; });
+          marcar(achado);
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        links.forEach(function (a) {
+          var secao = document.getElementById(a.getAttribute('href').slice(1));
+          if (secao) obsSecao.observe(secao);
+        });
+        window.addEventListener('resize', function () { var a = ativo; ativo = null; marcar(a); });
+      }
+    })();
+  </script>
+  <script>
+    /* Nova identidade: fios da ocorrência até cada papel, e "Ver de novo" nas cenas */
+    (function () {
+      var hubs = document.querySelectorAll('.nv-hub');
+      function desenhar() {
+        hubs.forEach(function (h) {
+          var svg = h.querySelector('.nv-hub-fios');
+          if (!svg || getComputedStyle(svg).display === 'none') return;
+          var c = h.querySelector('.nv-hub-centro'), ul = h.querySelector('.nv-hub-papeis');
+          var x1 = c.offsetLeft + c.offsetWidth, y1 = c.offsetTop + c.offsetHeight / 2, d = '', pontos = '';
+          ul.querySelectorAll(':scope > li').forEach(function (p) {
+            var x2 = ul.offsetLeft + p.offsetLeft, y2 = ul.offsetTop + p.offsetTop + p.offsetHeight / 2, mx = (x1 + x2) / 2;
+            d += 'M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + ' ';
+            pontos += '<circle cx="' + x2 + '" cy="' + y2 + '" r="4"/>';
+          });
+          svg.setAttribute('viewBox', '0 0 ' + h.offsetWidth + ' ' + h.offsetHeight);
+          svg.querySelector('path').setAttribute('d', d);
+          svg.querySelector('g').innerHTML = pontos;
+        });
+      }
+      desenhar();
+      window.addEventListener('resize', desenhar);
+      window.addEventListener('load', desenhar);
+      if ('ResizeObserver' in window) hubs.forEach(function (h) { new ResizeObserver(desenhar).observe(h); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenhar);
+
+      /* Imagens que viram vídeo. O vídeo carrega perto da tela e toca uma vez quando a cena entra;
+         os elementos da cena esperam --v (o tempo do vídeo até o ponto certo). Sem vídeo a tempo,
+         a cena segue sobre a foto, como antes. */
+      var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var poupa = navigator.connection && navigator.connection.saveData;
+      document.querySelectorAll('video[data-nv-video]').forEach(function (v) {
+        var cena = v.closest('[data-cena]');
+        if (!cena || reduz || poupa || !('IntersectionObserver' in window)) { v.remove(); return; }
+        var espera = (parseInt(v.getAttribute('data-nv-video'), 10) || 0) + 'ms', desistiu = false, prazo;
+        cena.style.setProperty('--v', espera);
+        // troca a espera; se a cena já está tocando, recria as animações para a nova espera valer
+        function esperar(valor) {
+          if (cena.style.getPropertyValue('--v') === valor) return;
+          cena.style.setProperty('--v', valor);
+          if (cena.classList.contains('is-in')) { cena.classList.add('nv-zera'); void cena.offsetWidth; cena.classList.remove('nv-zera'); }
+        }
+        function semVideo() {
+          if (desistiu) return;
+          desistiu = true; clearTimeout(prazo);
+          v.classList.remove('is-on'); try { v.pause(); } catch (e) {}
+          esperar('0ms');
+        }
+        v.addEventListener('playing', function () { if (desistiu) { v.pause(); return; } clearTimeout(prazo); v.classList.add('is-on'); });
+        v.addEventListener('error', function () { if (cena.classList.contains('is-in')) semVideo(); }, true);
+        function tocar() {
+          desistiu = false;
+          if (v.error) { semVideo(); return; }
+          esperar(espera);
+          clearTimeout(prazo);
+          prazo = setTimeout(semVideo, 1200);
+          try { v.currentTime = 0; } catch (e) {}
+          v.preload = 'auto';
+          var p = v.play();
+          if (p && p.catch) p.catch(semVideo);
+        }
+        var perto = new IntersectionObserver(function (es) {
+          // só pede o arquivo se ninguém pediu ainda: load() no meio de um play() cancela o play
+          if (es[0].isIntersecting) { perto.disconnect(); if (v.paused && v.readyState === 0) { v.preload = 'auto'; v.load(); } }
+        }, { rootMargin: '600px 0px' });
+        perto.observe(cena);
+        // toca quando .is-in chega (também no "Ver de novo", que tira e põe a classe no mesmo instante)
+        new MutationObserver(function (rs) {
+          var chegou = rs.some(function (r) { return !/(^|\s)is-in(\s|$)/.test(r.oldValue || ''); });
+          if (chegou && cena.classList.contains('is-in')) tocar();
+        }).observe(cena, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+      });
+
+      /* Números que contam até o valor certo quando aparecem (uma vez). Leitor de tela ouve só o valor final. */
+      var contadores = document.querySelectorAll('[data-contador]');
+      var formatar = function (n, casas) { return n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }); };
+      function contar(el) {
+        var c = el._conta, inicio = null, dur = 1800;
+        function passo(t) {
+          if (inicio === null) inicio = t;
+          var p = Math.min((t - inicio) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+          c.v.textContent = formatar(p < 1 ? c.alvo * e : c.alvo, c.casas);
+          if (p < 1) requestAnimationFrame(passo);
+        }
+        requestAnimationFrame(passo);
+      }
+      if (!reduz && 'IntersectionObserver' in window) {
+        contadores.forEach(function (el) {
+          var fim = el.textContent, casas = parseInt(el.getAttribute('data-casas') || '0', 10);
+          el.classList.add('conta');
+          el.innerHTML = '<span class="conta-sr"></span><span class="conta-fim" aria-hidden="true"></span><span class="conta-v" aria-hidden="true"></span>';
+          el.children[0].textContent = fim;
+          el.children[1].textContent = fim;
+          el.children[2].textContent = formatar(0, casas);
+          el._conta = { alvo: parseFloat(el.getAttribute('data-contador')), casas: casas, v: el.children[2] };
+        });
+        var obsConta = new IntersectionObserver(function (es) {
+          es.forEach(function (en) { if (!en.isIntersecting) return; obsConta.unobserve(en.target); contar(en.target); });
+        }, { threshold: 0.6 });
+        contadores.forEach(function (el) { obsConta.observe(el); });
+      }
+
+      document.querySelectorAll('.nv-replay').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cena = b.closest('[data-cena]');
+          if (!cena) return;
+          // tirar e pôr .is-in só pausa e retoma; nv-zera recria as animações do zero
+          cena.classList.add('nv-zera');
+          cena.classList.remove('is-in');
+          void cena.offsetWidth;
+          cena.classList.remove('nv-zera');
+          cena.classList.add('is-in');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
